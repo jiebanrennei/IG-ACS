@@ -1,0 +1,147 @@
+{
+  "schema": "raw-relations-strategies-v3",
+  "dataset": "IMDB",
+  "seed": 42,
+  "numpy_version": "1.26.4",
+  "perturbed_relations": [
+    "ma",
+    "md"
+  ],
+  "raw_relations": {
+    "ma": {
+      "local_id_types": [
+        0,
+        1
+      ],
+      "original_edges": 18004,
+      "deleted": 900,
+      "added": 900,
+      "actual_each_ratio": 0.04998889135747612,
+      "rng_stream_id": 1863566545,
+      "policy": "metapath-dice",
+      "evaluation_file": "evaluation/raw_ma_changes.npz",
+      "pool_factor": 2,
+      "delete_candidates": 1800,
+      "delete_selected_positive": 505,
+      "delete_selected_score_sum": 0.015623034893307809,
+      "add_candidates": 1800,
+      "add_selected_positive": 900,
+      "add_selected_score_sum": 0.014707731865122062,
+      "scoring": "exact single-edit binary metapath support delta on clean graph; per-path clean-edge normalization; static candidate ranking; nonpositive edits allowed to fill budget"
+    },
+    "md": {
+      "local_id_types": [
+        0,
+        2
+      ],
+      "original_edges": 4872,
+      "deleted": 243,
+      "added": 243,
+      "actual_each_ratio": 0.049876847290640396,
+      "rng_stream_id": 1468656150,
+      "policy": "metapath-dice",
+      "evaluation_file": "evaluation/raw_md_changes.npz",
+      "pool_factor": 2,
+      "delete_candidates": 486,
+      "delete_selected_positive": 226,
+      "delete_selected_score_sum": 0.03842864778193479,
+      "add_candidates": 486,
+      "add_selected_positive": 243,
+      "add_selected_score_sum": 0.030411544628540885,
+      "scoring": "exact single-edit binary metapath support delta on clean graph; per-path clean-edge normalization; static candidate ranking; nonpositive edits allowed to fill budget"
+    }
+  },
+  "raw_num_edges_original": 22876,
+  "raw_num_edges_deleted": 1143,
+  "raw_num_edges_added": 1143,
+  "requested_delete_ratio": 0.05,
+  "requested_add_ratio": 0.05,
+  "actual_each_ratio": 0.04996502885119776,
+  "budget": "floor(M_r/20) each per relation; M_r = original unique edges of relation r",
+  "sampling": "per-relation independent streams; original legal nonedges; one-per-row PS/PC replacements; label-aware static candidate ranking on clean paths; approximate DICE-style attack, not standard DICE",
+  "features": "fixed observed attributes copied unchanged; no feature perturbation or recomputation",
+  "source": "D:\\binZhao\\IG-ACS\\datasets\\imdb_new",
+  "source_sha256": {
+    "labels.npy": "f290682c4eedda582efd68f42db7ea538e8e44e9d072f6e0000a4a097a0b4830",
+    "m_feat.npz": "27adc562ddfc013aacbe7e6659df6a09ef8281054473fefa1896e57ead4e2b29",
+    "node_types.npy": "c6ea84cfaec1126ed9239cc9ae7a241a216a67fd1c07ced36ef058acd2a008de",
+    "movie_text.tsv": "6006ad734d23c8cdf8f8991b23b7ee395c3e8744d1aefcd5d142ab14a565c468",
+    "ma.txt": "c942e8ef78c7f61692e90321499706b6e6247106482b20af1e409ad8dfe062fd",
+    "md.txt": "34e93a08c9e413b8d7428ed332ea98a48c7d6c01bdae933fb0af228d47a7b1a8",
+    "mam.npz": "eab79abcd9b364444df1dce333ebaf67e24d16f394eeef5aab11c821cdba9da9",
+    "mdm.npz": "e24df071b0d2b867306aa828a631f5ad75cfc0ca2090636b39c22ef344fec63a",
+    "adj.npz": "ece29e72588d9b5a4f92eceb29b192bdacdb00f739a16d711756f4066eb19a5d",
+    "edge2type.pickle": "75a099b3200e8fd442d5bd2f16da08b9e720227542860e50aeb428812463467e"
+  },
+  "generator_sha256": "d2f18db0fc918904368c969d742bb77345490a347226656f36573774d6ae699a",
+  "node_id_mapping": "local index within sorted global IDs of each node type in node_types.npy",
+  "metapaths": {
+    "mam": {
+      "num_edges_original": 71561,
+      "num_edges_masked": 68754,
+      "num_edges_deleted": 5597,
+      "num_edges_added": 2790,
+      "surviving_pairs_with_changed_count": 222,
+      "diagonal_counts_changed": 0,
+      "attack_effect": {
+        "same_deleted": 3820,
+        "cross_deleted": 1777,
+        "same_added": 416,
+        "cross_added": 2374,
+        "normalized_net_score": 0.055910342225513894
+      }
+    },
+    "mdm": {
+      "num_edges_original": 9355,
+      "num_edges_masked": 8931,
+      "num_edges_deleted": 1077,
+      "num_edges_added": 653,
+      "surviving_pairs_with_changed_count": 50,
+      "diagonal_counts_changed": 0,
+      "attack_effect": {
+        "same_deleted": 875,
+        "cross_deleted": 202,
+        "same_added": 64,
+        "cross_added": 589,
+        "normalized_net_score": 0.12805986103687866
+      }
+    }
+  },
+  "evaluation_root_edges": "target-node pairs: changes in the UNION of all configured metapaths",
+  "strategy": "metapath-dice",
+  "strategy_implementation_sha256": "c93a6702ab21b6569e55869c04ed5ee6b15b9a14f95032e8d6b89c94f0dd333d",
+  "labels_used_for_attack": true,
+  "union": {
+    "num_edges_original": 79614,
+    "num_edges_masked": 76654,
+    "num_edges_deleted": 6397,
+    "num_edges_added": 3437,
+    "surviving_pairs_with_changed_count": 0,
+    "diagonal_counts_changed": 0
+  },
+  "validated": true,
+  "output_sha256": {
+    "adj.npz": "d9c110732cf0fb38987e2ec1a3a630b6d669ce171ebf4c22742d4f92d881c96b",
+    "edge2type.pickle": "f3c07590b1ea1825029c6645ca95cc73831162b30a49e74ed5c5973e71a7817a",
+    "edges_added.npy": "5734607513b7e99fbf3013c81824a867079f545e7813ed459a967544c7fb56ef",
+    "edges_deleted.npy": "488a2eb9ee00a168cb1e93853fae858e335148f28fccef6ac6287558c113e315",
+    "evaluation/mam_changes.npz": "cbd86d0a6eba061dededf5523ce11ab8c350a13c44c2c9db12646bea564490fc",
+    "evaluation/mam_count_delta.npz": "9b67c7bd02ed61cf72cf4c9e97180d2c137fddf977c47a7a629c136f88935631",
+    "evaluation/mdm_changes.npz": "ff130bbb3d4240a749a4e3e0b60a9732a7ec16ed2cb7481e5971a0c01acce3db",
+    "evaluation/mdm_count_delta.npz": "c58e6236436c63b8d164f51b3194673a7552f7f11edcca5eeefb8ad2c8dd581e",
+    "evaluation/raw_ma_changes.npz": "be61c2cee2e878918771fdc93f821d9773c09e8b415c89e90e4b1f2b5586b15d",
+    "evaluation/raw_md_changes.npz": "fb99d873078f6c1757bb800e059e434e7f38fccd6e9fdaf422be98024f54afee",
+    "evaluation/union_changes.npz": "02dc0b5827fbf22c0c366ac0a90c02ed976b3e8ee08cc43977de5035cc5e6a91",
+    "labels.npy": "f290682c4eedda582efd68f42db7ea538e8e44e9d072f6e0000a4a097a0b4830",
+    "m_feat.npz": "27adc562ddfc013aacbe7e6659df6a09ef8281054473fefa1896e57ead4e2b29",
+    "ma.txt": "60d6474d6b7b8e8bd88b93cc0498eed02c0327568bdfd9ae5b843ec736e58d19",
+    "mam.npz": "079d00377e21c1574642b755e4919b8681d9d876649182f8b3f00ecdba603f2f",
+    "mask_info.json": "bff3e09b6106df4b21a55a6c070695c54bc04bcd127dbd7a85e24966b90fcccb",
+    "md.txt": "56bc49d95f96ed6882e850654131d5d659d16bf4867e9d6b484eda19929e84f4",
+    "mdm.npz": "85f5bf44a909c474e96ddf8cf5b8ff72bfdb17941de3892349fef9c4363acf69",
+    "meta_adj.npz": "e5793a36d5b14b635f961ba0915730ee24d36ed281a8338632a626377d023832",
+    "movie_text.tsv": "6006ad734d23c8cdf8f8991b23b7ee395c3e8744d1aefcd5d142ab14a565c468",
+    "node_types.npy": "c6ea84cfaec1126ed9239cc9ae7a241a216a67fd1c07ced36ef058acd2a008de",
+    "pert_info.json": "4fd085d6ca56769d72736336215178aa6ac30849fe6e5103603035755dff1227"
+  }
+}

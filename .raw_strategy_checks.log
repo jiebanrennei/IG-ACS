@@ -1,0 +1,392 @@
+test_balance_term_changes_decision_without_decreasing_objective (tests.test_consistent_pruning.ConsistentPruningTests) ... ok
+test_bridge_is_preserved_but_bad_leaf_can_be_removed (tests.test_consistent_pruning.ConsistentPruningTests) ... ok
+test_disconnected_input_rejected (tests.test_consistent_pruning.ConsistentPruningTests) ... ok
+test_dynamic_entry_forwards_mode_and_matches_legacy_when_off (tests.test_consistent_pruning.ConsistentPruningTests) ... ok
+test_shared_formula_matches_previous_selection (tests.test_consistent_pruning.ConsistentPruningTests) ... ok
+test_actual_two_phase_views_update_only_owner (tests.test_core_training.CoreTrainingTests) ... D:\binZhao\IG-ACS\ig_model.py:294: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  edges = torch.stack([pair_t // num_nodes, pair_t % num_nodes], dim=0)
+D:\binZhao\IG-ACS\edge_importance.py:120: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  unique_row = unique_keys // N
+ok
+test_global_degree_chunk_and_order_invariance (tests.test_core_training.CoreTrainingTests) ... ok
+test_legacy_default_and_state_compatibility (tests.test_core_training.CoreTrainingTests) ... ok
+test_abstains_when_tied_or_unavailable (tests.test_corroborated_feedback.CorroboratedTests) ... ok
+test_margin_removes_small_disagreement (tests.test_corroborated_feedback.CorroboratedTests) ... ok
+test_missing_relation_does_not_dilute_other_support (tests.test_corroborated_feedback.CorroboratedTests) ... ok
+test_missing_support_is_not_negative_evidence (tests.test_corroborated_feedback.CorroboratedTests) ... ok
+test_real_provider_training_and_legacy_parameters (tests.test_corroborated_feedback.CorroboratedTests) ... ok
+test_two_phase_cuda_repeat_exact (tests.test_deterministic_graph.DeterministicTests) ... ok
+test_value_and_edge_gradients_with_duplicates (tests.test_deterministic_graph.DeterministicTests) ... ok
+test_bad_indices_fail_before_encoder (tests.test_evaluation_runtime.EvaluationRuntimeTests) ... ok
+test_cpu_selection_does_not_depend_on_cuda (tests.test_evaluation_runtime.EvaluationRuntimeTests) ... ok
+test_preserves_query_order_and_duplicates (tests.test_evaluation_runtime.EvaluationRuntimeTests) ... ok
+test_bypass_and_budget (tests.test_evidence_feedback.FeedbackTests) ... ok
+test_checkpoint_gradients_match_direct_forward (tests.test_evidence_feedback.FeedbackTests) ... ok
+test_encoder_training_and_save (tests.test_evidence_feedback.FeedbackTests) ... ok
+test_gradients (tests.test_evidence_feedback.FeedbackTests) ... ok
+test_invalid_config (tests.test_evidence_feedback.FeedbackTests) ... ok
+test_optional_feedback_preserves_backbone_initialization (tests.test_evidence_feedback.FeedbackTests) ... ok
+test_two_view_contrastive_update (tests.test_evidence_feedback.FeedbackTests) ... ok
+test_build_preserves_weights_modes_rng_and_query (tests.test_idbr_distribution.DistributionTests) ... ok
+test_cache_identity_and_config_guard (tests.test_idbr_distribution.DistributionTests) ... ok
+test_observed_distribution_duplicate_loop_and_isolate (tests.test_idbr_distribution.DistributionTests) ... ok
+test_production_checkpoint_save_load (tests.test_idbr_distribution.DistributionTests) ... [CS-greedy-dyn] w=0.3  P=100.00 R=100.00 F1=100.00 Jaccard=100.00 size=2.0
+[CS-greedy-dyn] w=0.3  P=100.00 R=100.00 F1=100.00 Jaccard=100.00 size=2.0
+[search-prune] consistent objective; query-connected; max_remove=5; pool=64
+[CS-greedy-dyn] w=0.3  P=100.00 R=100.00 F1=100.00 Jaccard=100.00 size=2.0
+[idbr-cache] restored {'version': 1, 'epoch': 40, 'seed': 7, 'clusters': 2, 'pca_dim': 3, 'relations': ['r1', 'r2'], 'gmm_iterations': 19, 'graph_identity': '7eca1974d2e8e2c6cc711760fb56745237b1e681c0b8d680b268c559b5d16f33', 'reference_identity': 'd298b1138fb657f330e7fae18f28336cb7115af3713d56facd79230ad26f041d', 'effective_clusters': 1.4161860942840576, 'relation_variance': [0.04288743436336517, 0.04288743436336517], 'zero_degree': [0, 0]}
+ok
+test_production_semantic_checkpoint_save_load (tests.test_idbr_distribution.DistributionTests) ... [idbr-cache] restored {'version': 1, 'epoch': 40, 'seed': 7, 'clusters': 2, 'pca_dim': 3, 'relations': ['r1', 'r2'], 'gmm_iterations': 19, 'graph_identity': '7eca1974d2e8e2c6cc711760fb56745237b1e681c0b8d680b268c559b5d16f33', 'reference_identity': 'd298b1138fb657f330e7fae18f28336cb7115af3713d56facd79230ad26f041d', 'effective_clusters': 1.4161860942840576, 'relation_variance': [0.04288743436336517, 0.04288743436336517], 'zero_degree': [0, 0]}
+ok
+test_real_fusion_zero_switch_query_effect_gradient_and_reload (tests.test_idbr_distribution.DistributionTests) ... ok
+test_pair_sampler_excludes_anchor_and_is_repeatable (tests.test_idbr_semantic_loss.IDBRSemanticLossTests) ... ok
+test_relation_specific_gmm_targets_build_from_masked_graph (tests.test_idbr_semantic_loss.IDBRSemanticLossTests) ... ok
+test_soft_targets_gradient_and_checkpoint (tests.test_idbr_semantic_loss.IDBRSemanticLossTests) ... ok
+test_all_structural_is_exact_control (tests.test_intent_candidate_retrieval.CandidateTests) ... ok
+test_exact_budget_and_shared_prefix (tests.test_intent_candidate_retrieval.CandidateTests) ... ok
+test_no_new_nodes_is_undefined_precision (tests.test_intent_candidate_retrieval.CandidateTests) ... ok
+test_replacement_accounting (tests.test_intent_candidate_retrieval.CandidateTests) ... ok
+test_shared_distribution_propagates_in_same_coordinates (tests.test_intent_candidate_retrieval.CandidateTests) ... ok
+test_short_component_not_filled_from_global (tests.test_intent_candidate_retrieval.CandidateTests) ... ok
+test_ties_use_seeded_priority_not_label_sorted_ids (tests.test_intent_candidate_retrieval.CandidateTests) ... ok
+test_uniform_or_collapsed_distribution_blocked (tests.test_intent_candidate_retrieval.CandidateTests) ... ok
+test_cluster_names_are_arbitrary (tests.test_intent_conflict_diagnostic.EvidenceTests) ... ok
+test_intent_mismatch_changes_evidence (tests.test_intent_conflict_diagnostic.EvidenceTests) ... ok
+test_invalid_distribution_rejected (tests.test_intent_conflict_diagnostic.EvidenceTests) ... ok
+test_matrix_propagation_and_isolate (tests.test_intent_conflict_diagnostic.EvidenceTests) ... ok
+test_no_label_input_or_state_mutation (tests.test_intent_conflict_diagnostic.EvidenceTests) ... ok
+test_relation_swap_pairs_scalar_evidence (tests.test_intent_conflict_diagnostic.EvidenceTests) ... ok
+test_shuffle_recomputes_context (tests.test_intent_conflict_diagnostic.EvidenceTests) ... ok
+test_zero_weight_preserves_ranking_and_excludes_anchor (tests.test_intent_conflict_diagnostic.EvidenceTests) ... ok
+test_loss_optimizes_and_no_input_gradient_or_rng_change (tests.test_intent_geometry.GeometryTests) ... ok
+test_normalization_ablation_matches_geometry_forward (tests.test_intent_geometry.GeometryTests) ... ok
+test_old_checkpoints_cannot_silently_use_new_normalization (tests.test_intent_geometry.GeometryTests) ... ok
+test_scale_invariance_and_rng_isolation (tests.test_intent_geometry.GeometryTests) ... ok
+test_zero_weight_skips_global_intent_computation (tests.test_intent_geometry.GeometryTests) ... ok
+test_actual_two_phase_views_keep_prototypes_main_only (tests.test_intent_prototypes.IntentPrototypeTests) ... D:\binZhao\IG-ACS\ig_model.py:294: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  edges = torch.stack([pair_t // num_nodes, pair_t % num_nodes], dim=0)
+ok
+test_actual_two_phase_views_with_attribute_ranking (tests.test_intent_prototypes.IntentPrototypeTests) ... ok
+test_actual_two_phase_views_with_fixed_idbr (tests.test_intent_prototypes.IntentPrototypeTests) ... D:\binZhao\IG-ACS\ig_model.py:294: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  edges = torch.stack([pair_t // num_nodes, pair_t % num_nodes], dim=0)
+ok
+test_actual_two_phase_views_with_geometry_replacement (tests.test_intent_prototypes.IntentPrototypeTests) ... ok
+test_actual_two_phase_views_with_semantic_aggregation (tests.test_intent_prototypes.IntentPrototypeTests) ... D:\binZhao\IG-ACS\ig_model.py:294: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  edges = torch.stack([pair_t // num_nodes, pair_t % num_nodes], dim=0)
+ok
+test_backbone_rng_base_weights_and_parameter_matched_control (tests.test_intent_prototypes.IntentPrototypeTests) ... ok
+test_config_roundtrip_and_legacy_compatibility (tests.test_intent_prototypes.IntentPrototypeTests) ... ok
+test_diagnostics_do_not_change_rng_or_parameters (tests.test_intent_prototypes.IntentPrototypeTests) ... ok
+test_prediction_and_manifest_outputs (tests.test_intent_prototypes.IntentPrototypeTests) ... [CS-greedy-dyn] w=0.3  P=100.00 R=100.00 F1=100.00 Jaccard=100.00 size=2.0 ARR=100.00 ACS=80.00
+[search-predictions] C:\Users\ADMINI~1\AppData\Local\Temp\tmpgjxf0lie\predictions.json
+[intent-manifest] C:\Users\ADMINI~1\AppData\Local\Temp\tmpgjxf0lie\manifest.json
+ok
+test_probabilities_shapes_zero_features_and_exact_bypass (tests.test_intent_prototypes.IntentPrototypeTests) ... ok
+test_explicit_operator_and_cross_node_gradients (tests.test_intent_semantic_aggregation.SemanticTests) ... ok
+test_hand_computed_hops_isolated_and_return_walk (tests.test_intent_semantic_aggregation.SemanticTests) ... ok
+test_real_encoder_raw_boundary_zero_budget_and_reload (tests.test_intent_semantic_aggregation.SemanticTests) ... ok
+test_all_existing_arr_branches_use_same_definition (tests.test_masked_arr.MaskedARRTests) ... ok
+test_dynamic_search_metrics_against_saved_members (tests.test_masked_arr.MaskedARRTests) ... ok
+test_empty_s_plus_does_not_zero_recovery (tests.test_masked_arr.MaskedARRTests) ... ok
+test_empty_target (tests.test_masked_arr.MaskedARRTests) ... ok
+test_raw_mixed_empty_targets_and_unsupported_scores (tests.test_masked_arr.MaskedARRTests) ... ok
+test_real_acm_targets (tests.test_masked_arr.MaskedARRTests) ... ok
+test_exact_budget_replay_and_original_nonedge_insertion (tests.test_mixed_data.MixedDataTests) ... D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+ok
+test_nonedges_exact_complement_dense_and_sparse (tests.test_mixed_data.MixedDataTests) ... ok
+test_saved_relation_and_records_match_and_other_files_preserved (tests.test_mixed_data.MixedDataTests) ... [CS-dyn] k=1       P=100.00 R=100.00 F1=100.00 Jaccard=100.00 ARR_union=100.00(valid=1/2)
+[CS-greedy-dyn] w=0.3  P=100.00 R=100.00 F1=100.00 Jaccard=100.00 size=2.0 ARR_union=100.00(valid=1/2)
+[search-predictions] C:\Users\ADMINI~1\AppData\Local\Temp\tmptenz1b8p\predictions.json
+ACM class 0 deleted-edge target nodes: 1603
+ACM class 1 deleted-edge target nodes: 538
+ACM class 2 deleted-edge target nodes: 700
+[ACM] relation=pap nodes=30 original=177 delete=8 add=8 final=177 union_delete=8 union_add=8
+  output: C:\Users\ADMINI~1\AppData\Local\Temp\tmp7li336zh\out
+[ACM] relation=pap nodes=30 original=177 delete=8 add=8 final=177 union_delete=8 union_add=8
+  output: C:\Users\ADMINI~1\AppData\Local\Temp\tmp7li336zh\out
+  [verified] saved and checked
+[ACM] relation=pap nodes=30 original=177 delete=8 add=8 final=177 union_delete=8 union_add=8
+  output: C:\Users\ADMINI~1\AppData\Local\Temp\tmp7li336zh\out
+ok
+test_binary_requires_explicit_proxy (tests.test_pathsim_evidence.PathEvidenceTests) ... ok
+test_exact_pathsim_and_isolated_node (tests.test_pathsim_evidence.PathEvidenceTests) ... ok
+test_feedback_gradients_budget_and_state_roundtrip (tests.test_pathsim_evidence.PathEvidenceTests) ... ok
+test_integrated_two_view_training (tests.test_pathsim_evidence.PathEvidenceTests) ... ok
+test_invalid_graph_and_manifest (tests.test_pathsim_evidence.PathEvidenceTests) ... ok
+test_seed_self_is_not_support_and_cache_tracks_changes (tests.test_pathsim_evidence.PathEvidenceTests) ... ok
+test_all_prefixes_connected_and_budget (tests.test_prototype_search.PrototypeTests) ... ok
+test_isolated_query (tests.test_prototype_search.PrototypeTests) ... ok
+test_score_distribution_and_seeds (tests.test_prototype_search.PrototypeTests) ... ok
+test_aligned_views_zero_and_misaligned_views_have_gradient (tests.test_query_attribute_ranking.AttributeRankingTests) ... ok
+test_degenerate_attributes_skip_and_old_checkpoint_rejected (tests.test_query_attribute_ranking.AttributeRankingTests) ... ok
+test_deterministic_local_rng_and_detached_target (tests.test_query_attribute_ranking.AttributeRankingTests) ... ok
+test_both_search_paths_use_gate_after_scoring (tests.test_query_boost.QueryBoostTests) ... ok
+test_degenerate_inputs_and_validation (tests.test_query_boost.QueryBoostTests) ... ok
+test_legacy_exact_and_disabled (tests.test_query_boost.QueryBoostTests) ... ok
+test_low_relevance_unchanged_high_relevance_bounded (tests.test_query_boost.QueryBoostTests) ... ok
+test_same_prior_different_query (tests.test_query_boost.QueryBoostTests) ... ok
+test_add_budget_and_query_preservation (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_add_requires_connection (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_disconnected_baseline_skipped (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_evidence_can_add_weak_structure_node_without_core_links (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_evidence_cluster_permutation_invariant (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_evidence_removes_high_base_leaf_but_preserves_core (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_evidence_still_rejects_disconnection_and_ties (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_metrics_exclude_query (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_pool_disjoint_and_query_excluded (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_pseudo_core_no_self_support_isolate (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_remove_cannot_cut_articulation (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_remove_leaf_and_allow_no_op (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_zero_budget_exact_bypass (tests.test_query_boundary_repair.BoundaryTests) ... ok
+test_pair_mask (tests.test_query_consistency.ConsistencyTests) ... ok
+test_sampling_and_kl (tests.test_query_consistency.ConsistencyTests) ... ok
+test_training_integration_and_restore (tests.test_query_consistency.ConsistencyTests) ... ok
+test_features_use_supplied_edges_and_split_excludes_test (tests.test_ranking_feedback.RankingFeedbackTests) ... ok
+test_full_stage_freezes_source_and_serializes (tests.test_ranking_feedback.RankingFeedbackTests) ... [rank-adapter] frozen source; train=2 validation=2; excluded test queries=2
+[rank-adapter] cached 1/4 q=4 stable_pairs=50
+[rank-adapter] cached 2/4 q=10 stable_pairs=49
+[rank-adapter] cached 3/4 q=6 stable_pairs=45
+[rank-adapter] cached 4/4 q=11 stable_pairs=44
+[rank-adapter] usable train=2 validation=2
+[rank-adapter] step=2 validation_KL=0.0352172 clean_drift=9.08404e-10 baseline_KL=0.0351902
+[rank-adapter] {'baseline_KL': 0.03519016783684492, 'adapter_KL': 0.03519016783684492, 'clean_score_mse': 0.0, 'accepted': False} saved: C:\Users\ADMINI~1\AppData\Local\Temp\tmplbc110ay\adapter.pt
+[rank-adapter] loaded {'baseline_KL': 0.03519016783684492, 'adapter_KL': 0.03519016783684492, 'clean_score_mse': 0.0, 'accepted': False} accepted= False
+[rank-adapter] loaded {'baseline_KL': 0.03519016783684492, 'adapter_KL': 0.03519016783684492, 'clean_score_mse': 0.0, 'accepted': False} accepted= True
+ok
+test_identity_bounds_anchor_and_gradient (tests.test_ranking_feedback.RankingFeedbackTests) ... ok
+test_pair_direction_and_unstable_exclusion (tests.test_ranking_feedback.RankingFeedbackTests) ... ok
+test_all_datasets_saved_roundtrip_and_actual_training_loader (tests.test_raw_mixed_data.RawMixedDataTests) ... [ACM/pa] selecting random-mixed changes
+[ACM] raw pa: original=170 delete=8 add=8 (each 4.70588%; uniform_deletion_insertion)
+[ACM/ps] selecting random-mixed changes
+[ACM] raw ps: original=24 delete=1 add=1 (each 4.16667%; one_per_row_replacement)
+  pap: projected delete=5 add=10 surviving_count_changes=70
+  psp: projected delete=4 add=5 surviving_count_changes=0
+  UNION: delete=4 add=8 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\ACM_generated
+[ACM/pa] selecting random-mixed changes
+[ACM] raw pa: original=170 delete=8 add=8 (each 4.70588%; uniform_deletion_insertion)
+[ACM/ps] selecting random-mixed changes
+[ACM] raw ps: original=24 delete=1 add=1 (each 4.16667%; one_per_row_replacement)
+  pap: projected delete=5 add=10 surviving_count_changes=70
+  psp: projected delete=4 add=5 surviving_count_changes=0
+  UNION: delete=4 add=8 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\ACM_generated
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+[ACM/pa] selecting clean changes
+[ACM] raw pa: original=170 delete=0 add=0 (each 0.00000%; clean)
+[ACM/ps] selecting clean changes
+[ACM] raw ps: original=24 delete=0 add=0 (each 0.00000%; clean)
+  pap: projected delete=0 add=0 surviving_count_changes=0
+  psp: projected delete=0 add=0 surviving_count_changes=0
+  UNION: delete=0 add=0 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\ACM_clean
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+[ACM/pa] selecting degree-mixed changes
+[ACM] raw pa: original=170 delete=8 add=8 (each 4.70588%; degree-mixed)
+[ACM/ps] selecting degree-mixed changes
+[ACM] raw ps: original=24 delete=1 add=1 (each 4.16667%; degree-mixed)
+  pap: projected delete=4 add=9 surviving_count_changes=71
+  psp: projected delete=4 add=5 surviving_count_changes=0
+  UNION: delete=4 add=10 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\ACM_degree-mixed
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+[ACM/pa] selecting metapath-dice changes
+[dice pa -1] 16/16 0.0s
+[dice pa 1] 16/16 0.0s
+[ACM] raw pa: original=170 delete=8 add=8 (each 4.70588%; metapath-dice)
+[ACM/ps] selecting metapath-dice changes
+[dice ps replace] 2/2 0.0s
+[ACM] raw ps: original=24 delete=1 add=1 (each 4.16667%; metapath-dice)
+  pap: projected delete=3 add=8 surviving_count_changes=71
+  psp: projected delete=4 add=5 surviving_count_changes=0
+  UNION: delete=2 add=7 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\ACM_metapath-dice
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+  [cs_full_graph] merged ['pap.npz', 'psp.npz'] -> 510 directed edges
+  [sparsify] pap.npz: 518 -> 148 edges (top-k=5)
+
+Loaded from perturbed directory files
+  [mask_info] type=raw_multi_mixed_del05_add05, S+ size=0, deleted=4, added=8
+[DBLP/pa] selecting random-mixed changes
+[DBLP] raw pa: original=170 delete=8 add=8 (each 4.70588%; uniform_deletion_insertion)
+[DBLP/pc] selecting random-mixed changes
+[DBLP] raw pc: original=24 delete=1 add=1 (each 4.16667%; one_per_row_replacement)
+[DBLP/pt] selecting random-mixed changes
+[DBLP] raw pt: original=161 delete=8 add=8 (each 4.96894%; uniform_deletion_insertion)
+  apa: projected delete=0 add=4 surviving_count_changes=94
+  apcpa: projected delete=0 add=3 surviving_count_changes=214
+  aptpa: projected delete=0 add=0 surviving_count_changes=271
+  UNION: delete=0 add=0 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\DBLP_generated
+[DBLP/pa] selecting random-mixed changes
+[DBLP] raw pa: original=170 delete=8 add=8 (each 4.70588%; uniform_deletion_insertion)
+[DBLP/pc] selecting random-mixed changes
+[DBLP] raw pc: original=24 delete=1 add=1 (each 4.16667%; one_per_row_replacement)
+[DBLP/pt] selecting random-mixed changes
+[DBLP] raw pt: original=161 delete=8 add=8 (each 4.96894%; uniform_deletion_insertion)
+  apa: projected delete=0 add=4 surviving_count_changes=94
+  apcpa: projected delete=0 add=3 surviving_count_changes=214
+  aptpa: projected delete=0 add=0 surviving_count_changes=271
+  UNION: delete=0 add=0 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\DBLP_generated
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+[DBLP/pa] selecting clean changes
+[DBLP] raw pa: original=170 delete=0 add=0 (each 0.00000%; clean)
+[DBLP/pc] selecting clean changes
+[DBLP] raw pc: original=24 delete=0 add=0 (each 0.00000%; clean)
+[DBLP/pt] selecting clean changes
+[DBLP] raw pt: original=161 delete=0 add=0 (each 0.00000%; clean)
+  apa: projected delete=0 add=0 surviving_count_changes=0
+  apcpa: projected delete=0 add=0 surviving_count_changes=0
+  aptpa: projected delete=0 add=0 surviving_count_changes=0
+  UNION: delete=0 add=0 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\DBLP_clean
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+[DBLP/pa] selecting degree-mixed changes
+[DBLP] raw pa: original=170 delete=8 add=8 (each 4.70588%; degree-mixed)
+[DBLP/pc] selecting degree-mixed changes
+[DBLP] raw pc: original=24 delete=1 add=1 (each 4.16667%; degree-mixed)
+[DBLP/pt] selecting degree-mixed changes
+[DBLP] raw pt: original=161 delete=8 add=8 (each 4.96894%; degree-mixed)
+  apa: projected delete=3 add=6 surviving_count_changes=93
+  apcpa: projected delete=0 add=2 surviving_count_changes=187
+  aptpa: projected delete=0 add=0 surviving_count_changes=272
+  UNION: delete=0 add=0 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\DBLP_degree-mixed
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+[DBLP/pa] selecting metapath-dice changes
+[dice pa -1] 16/16 0.0s
+[dice pa 1] 16/16 0.0s
+[DBLP] raw pa: original=170 delete=8 add=8 (each 4.70588%; metapath-dice)
+[DBLP/pc] selecting metapath-dice changes
+[dice pc replace] 2/2 0.0s
+[DBLP] raw pc: original=24 delete=1 add=1 (each 4.16667%; metapath-dice)
+[DBLP/pt] selecting metapath-dice changes
+[dice pt -1] 16/16 0.0s
+[dice pt 1] 16/16 0.0s
+[DBLP] raw pt: original=161 delete=8 add=8 (each 4.96894%; metapath-dice)
+  apa: projected delete=1 add=5 surviving_count_changes=63
+  apcpa: projected delete=0 add=2 surviving_count_changes=168
+  aptpa: projected delete=0 add=0 surviving_count_changes=261
+  UNION: delete=0 add=0 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\DBLP_metapath-dice
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+  [cs_full_graph] merged ['apa.npz', 'apcpa.npz', 'aptpa.npz'] -> 552 directed edges
+  [sparsify] apa.npz: 538 -> 144 edges (top-k=5)
+  [sparsify] apcpa.npz: 576 -> 194 edges (top-k=5)
+  [sparsify] aptpa.npz: 576 -> 200 edges (top-k=5)
+
+Loaded from perturbed directory files
+  [mask_info] type=raw_multi_mixed_del05_add05, S+ size=0, deleted=0, added=0
+[IMDB/ma] selecting random-mixed changes
+[IMDB] raw ma: original=170 delete=8 add=8 (each 4.70588%; uniform_deletion_insertion)
+[IMDB/md] selecting random-mixed changes
+[IMDB] raw md: original=177 delete=8 add=8 (each 4.51977%; uniform_deletion_insertion)
+  mam: projected delete=12 add=2 surviving_count_changes=62
+  mdm: projected delete=3 add=23 surviving_count_changes=59
+  UNION: delete=1 add=2 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\IMDB_generated
+[IMDB/ma] selecting random-mixed changes
+[IMDB] raw ma: original=170 delete=8 add=8 (each 4.70588%; uniform_deletion_insertion)
+[IMDB/md] selecting random-mixed changes
+[IMDB] raw md: original=177 delete=8 add=8 (each 4.51977%; uniform_deletion_insertion)
+  mam: projected delete=12 add=2 surviving_count_changes=62
+  mdm: projected delete=3 add=23 surviving_count_changes=59
+  UNION: delete=1 add=2 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\IMDB_generated
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+[IMDB/ma] selecting clean changes
+[IMDB] raw ma: original=170 delete=0 add=0 (each 0.00000%; clean)
+[IMDB/md] selecting clean changes
+[IMDB] raw md: original=177 delete=0 add=0 (each 0.00000%; clean)
+  mam: projected delete=0 add=0 surviving_count_changes=0
+  mdm: projected delete=0 add=0 surviving_count_changes=0
+  UNION: delete=0 add=0 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\IMDB_clean
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+[IMDB/ma] selecting degree-mixed changes
+[IMDB] raw ma: original=170 delete=8 add=8 (each 4.70588%; degree-mixed)
+[IMDB/md] selecting degree-mixed changes
+[IMDB] raw md: original=177 delete=8 add=8 (each 4.51977%; degree-mixed)
+  mam: projected delete=4 add=12 surviving_count_changes=88
+  mdm: projected delete=3 add=1 surviving_count_changes=81
+  UNION: delete=1 add=1 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\IMDB_degree-mixed
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+[IMDB/ma] selecting metapath-dice changes
+[dice ma -1] 16/16 0.0s
+[dice ma 1] 16/16 0.0s
+[IMDB] raw ma: original=170 delete=8 add=8 (each 4.70588%; metapath-dice)
+[IMDB/md] selecting metapath-dice changes
+[dice md -1] 16/16 0.0s
+[dice md 1] 16/16 0.0s
+[IMDB] raw md: original=177 delete=8 add=8 (each 4.51977%; metapath-dice)
+  mam: projected delete=3 add=6 surviving_count_changes=62
+  mdm: projected delete=6 add=14 surviving_count_changes=77
+  UNION: delete=1 add=1 -> C:\Users\ADMINI~1\AppData\Local\Temp\tmpb9x1v9at\IMDB_metapath-dice
+  [verified] raw relations, heterogeneous graph, metapath counts and records agree
+ok
+test_degree_selection_and_dice_repeatability (tests.test_raw_mixed_data.RawMixedDataTests) ...   [cs_full_graph] merged ['mam.npz', 'mdm.npz'] -> 548 directed edges
+  [sparsify] mam.npz: 464 -> 190 edges (top-k=5)
+  [sparsify] mdm.npz: 502 -> 172 edges (top-k=5)
+
+Loaded from perturbed directory files
+  [mask_info] type=raw_multi_mixed_del05_add05, S+ size=0, deleted=1, added=2
+[dice ma -1] 16/16 0.0s
+[dice ma 1] 16/16 0.0s
+[dice ma -1] 16/16 0.0s
+[dice ma 1] 16/16 0.0s
+ok
+test_dense_relation_insufficient_nonedge_budget (tests.test_raw_mixed_data.RawMixedDataTests) ... ok
+test_dice_scores_match_full_metapath_reconstruction (tests.test_raw_mixed_data.RawMixedDataTests) ... ok
+test_exact_budget_and_no_restoration (tests.test_raw_mixed_data.RawMixedDataTests) ... ok
+test_replacement_preserves_every_row_and_changes_destination (tests.test_raw_mixed_data.RawMixedDataTests) ... ok
+test_complete_graph_skips (tests.test_relation_recovery.RecoveryTests) ... ok
+test_gradient_cap (tests.test_relation_recovery.RecoveryTests) ... ok
+test_main_then_auxiliary_checkpoint_backward (tests.test_relation_recovery.RecoveryTests) ... ok
+test_small_graph_learning (tests.test_relation_recovery.RecoveryTests) ... ok
+test_targets_and_no_leak (tests.test_relation_recovery.RecoveryTests) ... ok
+test_commands_preserve_arguments_and_link_stages (tests.test_run_entry.RunEntryTests) ... ok
+test_completed_run_skips_without_retraining_and_rejects_changed_model (tests.test_run_entry.RunEntryTests) ... Synthetic fixed-batch recovery loss: 0.39589571952819824 -> 0.0013184765120968223
+[run] example
+[train] starting
+[retrieve] starting
+[boundary] starting
+[done] C:\Users\ADMINI~1\AppData\Local\Temp\tmpw78cd0vj\runs\example
+[run] example
+[train] already complete; kept existing results.
+[retrieve] already complete; kept existing results.
+[boundary] already complete; kept existing results.
+[done] C:\Users\ADMINI~1\AppData\Local\Temp\tmpw78cd0vj\runs\example
+[run] example
+ok
+test_dry_run_no_writes_or_subprocess (tests.test_run_entry.RunEntryTests) ... [run] acm_20261203_132410_546390
+ok
+test_failure_stops_pipeline (tests.test_run_entry.RunEntryTests) ... [train] D:\ProgramData\anaconda3\envs\pyt2\python.exe -u train_ig.py --dataset ACM --perturbed_data ./data/ACM_masked/random --meta_path all --encoder hii --intent_source dynamic --relation_fusion icra --sparsify_topk 50 --cs_full_graph --num_hidden 128 --num_proj_hidden 64 --num_edge_hidden 16 --num_layers 2 --hii_heads 4 --icra_heads 4 --icra_dim 128 --activation prelu --intent_dim 256 --num_epochs 200 --seed 0 --cs_num_queries 150 --query_file ./acm_masked_random.query --cs_topk 10,20,50 --cs_w_list 0.0,0.1,0.2,0.3,0.5,0.7,1.0 --lambda_query_consistency 0 --lambda_relation_recovery 0 --minmax_mode legacy --importance_degree_mode legacy --suspicious_boost_mode legacy --suspicious_boost 1.5 --intent_experiment --intent_variant mlp --intent_training legacy --no_intent_loss --lambda_attribute_ranking 0 --deterministic_graph --idbr_clusters 16 --idbr_pca_dim 32 --idbr_warmup 40 --idbr_ramp 20 --semantic_mode one --semantic_strength 0 --semantic_rho 0.5 --skip_classification --device cuda --model_name acm_20261203_132410_546390 --ckpt_path C:\Users\ADMINI~1\AppData\Local\Temp\tmpvm52h83y\runs\acm_20261203_132410_546390\model.pt
+[retrieve] D:\ProgramData\anaconda3\envs\pyt2\python.exe -u records/run_candidate_retrieval.py --checkpoint C:\Users\ADMINI~1\AppData\Local\Temp\tmpvm52h83y\runs\acm_20261203_132410_546390\model.pt --queries ./acm_masked_random.query --device cuda --output C:\Users\ADMINI~1\AppData\Local\Temp\tmpvm52h83y\runs\acm_20261203_132410_546390\retrieval --budget 500 --structural-fraction 0.5 --clusters 16 --pca-dim 32 --seed 314159 --control-repeats 3
+[boundary] D:\ProgramData\anaconda3\envs\pyt2\python.exe -u records/run_boundary_repair.py --source C:\Users\ADMINI~1\AppData\Local\Temp\tmpvm52h83y\runs\acm_20261203_132410_546390\retrieval --device cuda --output C:\Users\ADMINI~1\AppData\Local\Temp\tmpvm52h83y\runs\acm_20261203_132410_546390\boundary --max-edits 10 --pool 64 --seed 314159
+[run] failed
+[train] starting
+ok
+test_mixed_profiles_switch_dataset_and_only_launch_training (tests.test_run_entry.RunEntryTests) ... [run] dblp_rawmix_20261203_132410_560172
+usage: python.exe -m unittest [-h] [--run RUN] [--data {legacy,mixed}]
+                              [--dataset {ACM,DBLP,IMDB}]
+                              [--attack {clean,degree-mixed,metapath-dice}]
+                              [--device {cuda,cpu,auto}] [--seed SEED]
+                              [--dry-run]
+                              {all,train,retrieve,boundary,test,show}
+python.exe -m unittest: error: Raw mixed profiles support train (including search evaluation); legacy retrieval/boundary stages are not enabled.
+ok
+test_refuses_path_traversal (tests.test_run_entry.RunEntryTests) ... usage: python.exe -m unittest [-h] [--run RUN] [--data {legacy,mixed}]
+                              [--dataset {ACM,DBLP,IMDB}]
+                              [--attack {clean,degree-mixed,metapath-dice}]
+                              [--device {cuda,cpu,auto}] [--seed SEED]
+                              [--dry-run]
+                              {all,train,retrieve,boundary,test,show}
+python.exe -m unittest: error: Run ID must contain only letters, digits, underscores or hyphens.
+ok
+test_bridge_not_removed (tests.test_search_refinement.RefinementTests) ... ok
+test_dynamic_integration_preserves_original (tests.test_search_refinement.RefinementTests) ... ok
+test_skips_and_off (tests.test_search_refinement.RefinementTests) ... ok
+test_swap_size_query_and_connectivity (tests.test_search_refinement.RefinementTests) ... ok
+test_tied_evidence_no_id_bias (tests.test_search_refinement.RefinementTests) ... ok
+
+----------------------------------------------------------------------
+Ran 136 tests in 5.812s
+
+OK
+[train] D:\ProgramData\anaconda3\envs\pyt2\python.exe -u train_ig.py --dataset DBLP --perturbed_data ./data/raw_mixed_v2/DBLP/seed_42 --meta_path all --encoder hii --intent_source dynamic --relation_fusion icra --sparsify_topk 50 --cs_full_graph --num_hidden 128 --num_proj_hidden 64 --num_edge_hidden 16 --num_layers 2 --hii_heads 4 --icra_heads 4 --icra_dim 128 --activation prelu --intent_dim 256 --num_epochs 200 --seed 0 --cs_num_queries 150 --query_file ./configs/queries/dblp_150_seed0.query --cs_topk 10,20,50 --cs_w_list 0.0,0.1,0.2,0.3,0.5,0.7,1.0 --lambda_query_consistency 0 --lambda_relation_recovery 0 --minmax_mode legacy --importance_degree_mode legacy --suspicious_boost_mode legacy --suspicious_boost 1.5 --intent_experiment --intent_variant mlp --intent_training legacy --no_intent_loss --lambda_attribute_ranking 0 --deterministic_graph --idbr_clusters 16 --idbr_pca_dim 32 --idbr_warmup 40 --idbr_ramp 20 --semantic_mode one --semantic_strength 0 --semantic_rho 0.5 --skip_classification --device cuda --model_name dblp_rawmix_20261203_132410_560172 --ckpt_path D:\binZhao\IG-ACS\runs\dblp_rawmix_20261203_132410_560172\model.pt
+[CS-greedy-dyn] w=0.2  P=80.00 R=66.67 F1=62.50 Jaccard=46.67 size=3.0
+[CS-greedy-dyn] w=0.2  P=80.00 R=66.67 F1=62.50 Jaccard=46.67 size=3.0
+[CS-refined] w= 0.2 {'precision': 80.0, 'recall': 66.66666666666666, 'f1': 62.5, 'jaccard': 46.66666666666667, 'arr': 0.0}
+[search-refine] paired results: C:\Users\ADMINI~1\AppData\Local\Temp\tmpr2c6ej0o\result.json
+[CS-greedy-dyn] w=0.2  P=80.00 R=66.67 F1=62.50 Jaccard=46.67 size=3.0
+[CS-prototype] w= 0.2 {'precision': 80.0, 'recall': 66.66666666666666, 'f1': 62.5, 'jaccard': 46.66666666666667, 'arr': 0.0}
+[search-refine] paired results: C:\Users\ADMINI~1\AppData\Local\Temp\tmpr2c6ej0o\prototype.json

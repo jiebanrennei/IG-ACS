@@ -1,0 +1,54 @@
+{
+  "dataset": "IMDB",
+  "type": "raw_multirelation_mixed",
+  "strategy": "metapath-dice",
+  "seed": 42,
+  "edge_noise_ratio": 0.04996502885119776,
+  "edge_drop_ratio": 0.04996502885119776,
+  "feature_noise_std": 0.0,
+  "ratio_scope": "all raw relation types",
+  "relations": {
+    "ma": {
+      "local_id_types": [
+        0,
+        1
+      ],
+      "original_edges": 18004,
+      "deleted": 900,
+      "added": 900,
+      "actual_each_ratio": 0.04998889135747612,
+      "rng_stream_id": 1863566545,
+      "policy": "metapath-dice",
+      "evaluation_file": "evaluation/raw_ma_changes.npz",
+      "pool_factor": 2,
+      "delete_candidates": 1800,
+      "delete_selected_positive": 505,
+      "delete_selected_score_sum": 0.015623034893307809,
+      "add_candidates": 1800,
+      "add_selected_positive": 900,
+      "add_selected_score_sum": 0.014707731865122062,
+      "scoring": "exact single-edit binary metapath support delta on clean graph; per-path clean-edge normalization; static candidate ranking; nonpositive edits allowed to fill budget"
+    },
+    "md": {
+      "local_id_types": [
+        0,
+        2
+      ],
+      "original_edges": 4872,
+      "deleted": 243,
+      "added": 243,
+      "actual_each_ratio": 0.049876847290640396,
+      "rng_stream_id": 1468656150,
+      "policy": "metapath-dice",
+      "evaluation_file": "evaluation/raw_md_changes.npz",
+      "pool_factor": 2,
+      "delete_candidates": 486,
+      "delete_selected_positive": 226,
+      "delete_selected_score_sum": 0.03842864778193479,
+      "add_candidates": 486,
+      "add_selected_positive": 243,
+      "add_selected_score_sum": 0.030411544628540885,
+      "scoring": "exact single-edit binary metapath support delta on clean graph; per-path clean-edge normalization; static candidate ranking; nonpositive edits allowed to fill budget"
+    }
+  }
+}

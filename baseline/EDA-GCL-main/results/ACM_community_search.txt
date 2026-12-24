@@ -1,0 +1,14 @@
+Dataset: ACM
+Top-k ratio: 0.2
+Num queries: 150
+Perturbed data: ../../data/ACM_masked/degree
+
+Precision: 0.6490 ¡À 0.2519
+Recall:    0.4347 ¡À 0.2498
+F1:        0.5090 ¡À 0.2520
+Jaccard:   0.3861 ¡À 0.2655
+
+ÕÚ±Î»Ö¸´Ö¸±ê:
+ARR: 0.4496 ¡À 0.2867
+MDR: 0.1017 ¡À 0.1206
+ACS: 0.3834 ¡À 0.2094

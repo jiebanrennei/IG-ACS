@@ -1,0 +1,17 @@
+{
+  "dataset": "ACM",
+  "mask": "random",
+  "perturbed_data": null,
+  "device": "cuda:0",
+  "seed": 0,
+  "query_seed": 42,
+  "num_queries": 150,
+  "epochs": 100,
+  "g_batch_size": 32,
+  "hidden_size": 64,
+  "g_lr": 0.01,
+  "k_ego_subG": 3,
+  "k": 2,
+  "output_root": "./results_masked_v3",
+  "implementation_version": "streaming-reward-teacher-v4"
+}

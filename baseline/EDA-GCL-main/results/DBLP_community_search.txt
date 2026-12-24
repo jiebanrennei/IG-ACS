@@ -1,0 +1,14 @@
+Dataset: DBLP
+Top-k ratio: 0.2
+Num queries: 150
+Perturbed data: ../../data/DBLP_masked/degree
+
+Precision: 0.8778 ¡À 0.1771
+Recall:    0.7003 ¡À 0.1373
+F1:        0.7736 ¡À 0.1404
+Jaccard:   0.6476 ¡À 0.1481
+
+ÕÚ±Î»Ö¸´Ö¸±ê:
+ARR: 0.6636 ¡À 0.1283
+MDR: 0.1117 ¡À 0.0454
+ACS: 0.5749 ¡À 0.1014

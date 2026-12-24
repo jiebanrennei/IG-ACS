@@ -1,0 +1,25 @@
+(pyt2)D:\binZhao\IG-ACS>python baseline/EDA-GCL-main/run_raw.py --dataset ACM --attack all
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[input] ACM clean nodes 4019 full edges 2179883 training edges 197934
+[run] D:\binZhao\IG-ACS\runs\edagcl_acm_clean_20261203_140924_709790
+
+[EDA-GCL CS] P=64.20 R=42.26 F1=49.77 Jaccard=37.63 size=803.0 ARR_union=N/A(valid=0/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_acm_clean_20261203_140924_709790
+[input] ACM random-mixed nodes 4019 full edges 1987752 training edges 190822
+[run] D:\binZhao\IG-ACS\runs\edagcl_acm_random-mixed_20261203_141143_678805
+
+[EDA-GCL CS] P=64.90 R=42.89 F1=50.44 Jaccard=38.19 size=803.0 ARR_union=43.93(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_acm_random-mixed_20261203_141143_678805
+[input] ACM degree-mixed nodes 4019 full edges 1836913 training edges 181302
+[run] D:\binZhao\IG-ACS\runs\edagcl_acm_degree-mixed_20261203_141355_223306
+
+[EDA-GCL CS] P=63.33 R=41.83 F1=49.21 Jaccard=36.72 size=803.0 ARR_union=44.63(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_acm_degree-mixed_20261203_141355_223306
+[input] ACM metapath-dice nodes 4019 full edges 1909085 training edges 188116
+[run] D:\binZhao\IG-ACS\runs\edagcl_acm_metapath-dice_20261203_141601_785546
+
+[EDA-GCL CS] P=61.68 R=40.54 F1=47.78 Jaccard=35.12 size=803.0 ARR_union=42.15(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_acm_metapath-dice_20261203_141601_785546
+
+(pyt2)D:\binZhao\IG-ACS>

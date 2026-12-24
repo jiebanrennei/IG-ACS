@@ -1,0 +1,23 @@
+(T) | Epoch=199, loss=7.1986, con=7.1146, intent=0.0000, rec=0.0322, this epoch 0.8610, total 178.6012
+(T) | Epoch=200, loss=7.2180, con=7.1332, intent=0.0000, rec=0.0330, this epoch 0.8784, total 179.4796  alpha=[mam:0.062, mdm:0.938]
+[semantic-aggregation] {'status': 'zero_strength'}
+[ckpt] final checkpoint saved -> D:\binZhao\IG-ACS\runs\imdb_metapath-dice_20261203_210346_966882\model.pt
+[classification] skipped by request; no classification metrics computed
+[query] 载入固定查询 150 个 <- ./configs/queries/imdb_150_seed0.query
+[search-boost] mode=legacy factor=1.5 disabled=False
+[CS-dyn] k=10      P=78.13 R=0.52 F1=1.04 Jaccard=0.52 ARR_union=0.54(valid=150/150)
+[CS-dyn] k=20      P=76.83 R=1.03 F1=2.02 Jaccard=1.02 ARR_union=1.06(valid=150/150)
+[CS-dyn] k=50      P=74.55 R=2.49 F1=4.81 Jaccard=2.47 ARR_union=2.58(valid=150/150)
+[CS-greedy-dyn] w=0.0  P=49.37 R=70.37 F1=57.53 Jaccard=41.82 size=2102.9 ARR_union=73.06(valid=150/150)
+[CS-greedy-dyn] w=0.1  P=50.10 R=66.91 F1=56.81 Jaccard=41.31 size=1956.6 ARR_union=69.72(valid=150/150)
+[CS-greedy-dyn] w=0.2  P=51.35 R=62.64 F1=55.58 Jaccard=40.38 size=1785.4 ARR_union=65.49(valid=150/150)
+[CS-greedy-dyn] w=0.3  P=53.05 R=57.19 F1=53.52 Jaccard=38.72 size=1583.8 ARR_union=60.12(valid=150/150)
+[CS-greedy-dyn] w=0.5  P=52.82 R=42.22 F1=45.50 Jaccard=32.24 size=1074.4 ARR_union=44.95(valid=150/150)
+[CS-greedy-dyn] w=0.7  P=36.25 R=15.11 F1=20.32 Jaccard=13.34 size=331.2 ARR_union=16.62(valid=150/150)
+[CS-greedy-dyn] w=1.0  P=1.33 R=0.00 F1=0.00 Jaccard=0.00 size=1.0 ARR_union=0.00(valid=150/150)
+[search-predictions] log\run_IMDB_20261203_210350.log.communities.json
+[timing] 训练时间=179.61s, 测试时间=64.93s, 总运行时间=245.02s (每轮均值=0.898s)
+-----------------
+[done] D:\binZhao\IG-ACS\runs\imdb_metapath-dice_20261203_210346_966882
+
+(pyt2)D:\binZhao\IG-ACS>

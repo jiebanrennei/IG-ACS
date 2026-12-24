@@ -10,6 +10,7 @@
 """
 
 import os
+os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 # 缓解 Windows 上双份 OpenMP 运行时(libiomp5md.dll)在重度 MKL 矩阵运算时的 segfault。
 # 必须在 import numpy/torch 之前设置; 外部已指定则尊重外部值。
@@ -58,10 +59,12 @@ from hii_gnn import HierarchicalIntentInjectedGNN
 from multi_relation_fusion import MultiRelationEncoder
 from edge_importance import SuspiciousNodeIdentifier
 from ig_model import IntentGuidedAdversarialModel, IntentContrastiveModel, QueryIntentGenerator
+from intent_prototypes import build_query_intent, validate_intent_checkpoint
+from evaluation_runtime import resolve_device
 from eval import (label_classification, community_search, community_search_greedy,
                   community_search_dynamic, community_search_greedy_dynamic,
                   community_search_rl, build_fixed_queries, _build_adj_list,
-                  _cs_edge_index)
+                  _cs_edge_index, format_mask_metrics)
 from actor_critic import ActorCriticCommunityBuilder, train_actor_critic
 
 torch.use_deterministic_algorithms(True)
@@ -83,6 +86,21 @@ class _Tee:
     def flush(self):
         for s in self.streams:
             s.flush()
+
+
+def build_reconstruction_edges(edge_index, observed_weight, candidate_edges, candidate_weight):
+    """Append bidirectional candidate edges in the same order as their weights.
+
+    Observed weights describe the upper half of the symmetric input graph.
+    Concatenation preserves autograd for both observed and candidate weights.
+    """
+    weights = torch.cat([observed_weight, observed_weight], dim=0)
+    if candidate_weight.numel() == 0:
+        return edge_index, weights
+    candidates = torch.cat([candidate_edges, candidate_edges.flip(0)], dim=1)
+    candidate_weights = torch.cat([candidate_weight, candidate_weight], dim=0)
+    return (torch.cat([edge_index, candidates], dim=1),
+            torch.cat([weights, candidate_weights], dim=0))
 
 
 def generate_ar_edge_weight(edge_info, temperature=1.0, bias=0.0001):
@@ -908,6 +926,12 @@ if __name__ == '__main__':
     parser.add_argument('--num_layers', type=int, default=2)
     parser.add_argument('--tau', type=float, default=0.4)
     parser.add_argument('--num_epochs', type=int, default=200)
+    parser.add_argument('--device', choices=['auto', 'cpu', 'cuda'], default='auto',
+                        help='Execution device; CPU is also supported for checkpoint evaluation')
+    parser.add_argument('--cpu_threads', type=int, default=4,
+                        help='PyTorch CPU worker threads when executing on CPU')
+    parser.add_argument('--skip_classification', action='store_true',
+                        help='Skip auxiliary linear classification; still evaluate all community queries')
     parser.add_argument('--wd_train', type=float, default=1e-5)
     parser.add_argument('--wd_adv', type=float, default=1e-5)
     parser.add_argument('--reg_lambda', type=float, default=0.5)
@@ -915,6 +939,20 @@ if __name__ == '__main__':
     # 意图相关
     parser.add_argument('--intent_dim', type=int, default=256)
     parser.add_argument('--lambda_intent', type=float, default=0.3)
+    parser.add_argument('--intent_variant', choices=['mlp', 'prototype', 'residual_mlp'], default='mlp')
+    parser.add_argument('--intent_training', choices=['legacy', 'normalized_input', 'attribute_geometry'], default='legacy')
+    parser.add_argument('--intent_geometry_weight', type=float, default=1.0)
+    parser.add_argument('--intent_geometry_batch', type=int, default=128)
+    parser.add_argument('--lambda_attribute_ranking', type=float, default=0.0)
+    parser.add_argument('--attribute_ranking_budget', type=int, default=256)
+    parser.add_argument('--attribute_ranking_temperature', type=float, default=0.2)
+    parser.add_argument('--attribute_ranking_warmup', type=int, default=20)
+    parser.add_argument('--attribute_ranking_ramp', type=int, default=20)
+    parser.add_argument('--intent_prototypes', type=int, default=8)
+    parser.add_argument('--intent_temperature', type=float, default=0.2)
+    parser.add_argument('--intent_residual_strength', type=float, default=0.1)
+    parser.add_argument('--intent_experiment', action='store_true',
+                        help='Save input/code fingerprints and per-query communities; protect existing checkpoint')
     parser.add_argument('--intent_source', type=str, default='random',
                         choices=['random', 'encoder', 'dynamic'],
                         help='random/encoder=全图固定意图; dynamic=按查询节点动态生成意图')
@@ -986,6 +1024,8 @@ if __name__ == '__main__':
                         help='可疑节点 Top-K')
     parser.add_argument('--suspicious_boost', type=float, default=1.5,
                         help='社区搜索时可疑节点相似度加权倍数')
+    parser.add_argument('--suspicious_boost_mode', choices=['legacy', 'query_gate'],
+                        default='legacy', help='Dynamic search: global multiplier or query-relative bounded boost')
     parser.add_argument('--cs_num_queries', type=int, default=40,
                         help='社区搜索固定查询数 (对齐 CLUHCS 40 查询协议)')
     parser.add_argument('--query_file', type=str, default=None,
@@ -1229,7 +1269,251 @@ if __name__ == '__main__':
                         help='Ratio of edges to perturb during evaluation')
     parser.add_argument('--eval_perturb_seed', type=int, default=123,
                         help='Seed for evaluation-only graph perturbation')
+    parser.add_argument('--evidence_feedback', action='store_true',
+                        help='Train query-conditioned evidence selection and gated injection (no LLM)')
+    parser.add_argument('--feedback_fraction', type=float, default=0.2)
+    parser.add_argument('--feedback_strength', type=float, default=0.2)
+    parser.add_argument('--feedback_warmup', type=int, default=20)
+    parser.add_argument('--feedback_ramp', type=int, default=20)
+    parser.add_argument('--pathsim_feedback', action='store_true')
+    parser.add_argument('--pathsim_fallback', choices=['unavailable','observed_cosine'],default='unavailable')
+    parser.add_argument('--pathsim_seeds',type=int,default=8)
+    parser.add_argument('--minmax_mode', choices=['legacy','strict'], default='legacy',
+                        help='strict separates generator/encoder optimizer ownership and freezes inactive parameters')
+    parser.add_argument('--importance_degree_mode', choices=['legacy','global'], default='legacy',
+                        help='global uses full-graph degree independent of edge chunking')
+    parser.add_argument('--rank_adapter', action='store_true', help='Frozen ICRA ranking-recovery stage after checkpoint loading')
+    parser.add_argument('--rank_adapter_load', action='store_true')
+    parser.add_argument('--rank_adapter_path', type=str, default=None)
+    parser.add_argument('--rank_adapter_steps', type=int, default=200)
+    parser.add_argument('--rank_train_queries', type=int, default=32)
+    parser.add_argument('--rank_val_queries', type=int, default=8)
+    parser.add_argument('--feedback_policy', choices=['legacy','corroborated'], default='legacy')
+    parser.add_argument('--feedback_min_support', type=float, default=.6)
+    parser.add_argument('--feedback_margin', type=float, default=.1)
+    parser.add_argument('--lambda_query_consistency', type=float, default=0.0,
+                        help='Online query-ranking distillation under extra observed-relation masking')
+    parser.add_argument('--query_consistency_drop', type=float, default=0.2)
+    parser.add_argument('--query_consistency_budget', type=int, default=256)
+    parser.add_argument('--query_consistency_temperature', type=float, default=0.2)
+    parser.add_argument('--query_consistency_warmup', type=int, default=20)
+    parser.add_argument('--query_consistency_ramp', type=int, default=20)
+    parser.add_argument('--lambda_relation_recovery', type=float, default=0.0,
+                        help='Observed-relation pairwise denoising; excludes all observed edges from negatives')
+    parser.add_argument('--recovery_budget', type=int, default=256)
+    parser.add_argument('--recovery_grad_ratio', type=float, default=0.1)
+    parser.add_argument('--recovery_warmup', type=int, default=20)
+    parser.add_argument('--recovery_ramp', type=int, default=20)
+    parser.add_argument('--consistent_pruning', action='store_true',
+                        help='Dynamic search: use selection objective for pruning and preserve query connectivity')
+    parser.add_argument('--search_refine', action='store_true')
+    parser.add_argument('--search_refine_weight', type=float, default=0.2)
+    parser.add_argument('--search_refine_swaps', type=int, default=20)
+    parser.add_argument('--search_refine_pool', type=int, default=32)
+    parser.add_argument('--search_refine_min_gain', type=float, default=0.02)
+    parser.add_argument('--search_refine_output', type=str, default=None)
+    parser.add_argument('--search_prototype', action='store_true',
+                        help='Connected prototype ranking with same-size paired comparison')
+    parser.add_argument('--prototype_seeds', type=int, default=8)
+    parser.add_argument('--prototype_weight', type=float, default=0.3)
+    parser.add_argument('--deterministic_graph', action='store_true', help='Strict deterministic small-graph aggregation (max 6000 nodes)')
+    parser.add_argument('--idbr_fusion', action='store_true', help='Fixed observed-neighborhood distribution bias in ICRA')
+    parser.add_argument('--idbr_clusters', type=int, default=16)
+    parser.add_argument('--idbr_pca_dim', type=int, default=32)
+    parser.add_argument('--idbr_warmup', type=int, default=40)
+    parser.add_argument('--idbr_ramp', type=int, default=20)
+    parser.add_argument('--idbr_strength', type=float, default=0.5)
+    parser.add_argument('--idbr_support', type=float, default=5.0)
+    parser.add_argument('--semantic_mode', choices=['off','self','one','two'], default='off')
+    parser.add_argument('--semantic_strength', type=float, default=0.1)
+    parser.add_argument('--semantic_rho', type=float, default=0.5)
+    parser.add_argument('--idbr_semantic_loss', action='store_true',
+                        help='Train relation-specific embeddings against sampled IDBR distribution-similarity targets')
+    parser.add_argument('--idbr_semantic_weight', type=float, default=0.1)
+    parser.add_argument('--idbr_semantic_pairs', type=int, default=256)
+    parser.add_argument('--idbr_semantic_candidates', type=int, default=128)
+    parser.add_argument('--idbr_semantic_temperature', type=float, default=0.2)
     args = parser.parse_args()
+    distribution_enabled = args.idbr_fusion or args.semantic_mode != 'off' or args.idbr_semantic_loss
+    if args.idbr_semantic_loss:
+        if (args.semantic_mode != 'off' or args.idbr_fusion or not args.deterministic_graph
+                or args.encoder != 'hii' or args.intent_source != 'dynamic'
+                or args.relation_fusion != 'icra' or args.intent_variant != 'mlp'
+                or args.intent_training != 'legacy' or not args.no_intent_loss
+                or args.minmax_mode != 'legacy' or args.importance_degree_mode != 'legacy'
+                or args.suspicious_boost_mode != 'legacy'):
+            parser.error('IDBR semantic loss requires the unchanged E protocol; do not combine with aggregation/bias')
+        if (not 0 <= args.idbr_semantic_weight <= 1 or args.idbr_semantic_pairs < 2
+                or args.idbr_semantic_candidates < 4 or args.idbr_semantic_temperature <= 0):
+            parser.error('Invalid IDBR semantic loss weight/sampling parameters')
+        if (args.search_refine or args.search_prototype or args.consistent_pruning
+                or args.evidence_feedback or args.pathsim_feedback or args.rank_adapter
+                or args.lambda_query_consistency > 0 or args.lambda_relation_recovery > 0
+                or args.lambda_igqc > 0 or args.lambda_ic_spnm > 0 or args.lambda_ilssc > 0
+                or args.lambda_attribute_ranking > 0 or args.use_actor_critic):
+            parser.error('IDBR semantic loss ablation cannot combine with other experimental modules')
+        args.intent_experiment = True
+    if args.semantic_mode != 'off':
+        if args.idbr_fusion or not args.deterministic_graph:
+            parser.error('Semantic aggregation requires deterministic_graph and disables old idbr_fusion')
+        if (not np.isfinite(args.semantic_strength) or not 0 <= args.semantic_strength <= 1
+                or not np.isfinite(args.semantic_rho) or not 0 <= args.semantic_rho <= 1):
+            parser.error('Semantic strength/rho must be finite and in [0,1]')
+    if distribution_enabled:
+        if (args.encoder != 'hii' or args.intent_source != 'dynamic'
+                or args.relation_fusion != 'icra' or args.intent_variant != 'mlp'
+                or args.intent_training != 'legacy' or not args.no_intent_loss
+                or args.minmax_mode != 'legacy' or args.importance_degree_mode != 'legacy'
+                or args.suspicious_boost_mode != 'legacy'):
+            parser.error('IDBR v1 requires E: dynamic HII/ICRA, legacy MLP, no_intent_loss, legacy training/boost')
+        if (args.evidence_feedback or args.pathsim_feedback or args.rank_adapter
+                or args.search_refine or args.search_prototype or args.consistent_pruning
+                or args.lambda_query_consistency > 0 or args.lambda_relation_recovery > 0
+                or args.lambda_igqc > 0 or args.lambda_ic_spnm > 0 or args.lambda_ilssc > 0
+                or args.lambda_attribute_ranking > 0 or args.use_actor_critic):
+            parser.error('IDBR v1 must run without other experimental modules')
+        if (args.idbr_clusters < 2 or args.idbr_pca_dim < 1 or args.idbr_ramp < 1
+                or not 1 <= args.idbr_warmup < args.num_epochs
+                or not np.isfinite(args.idbr_strength) or not 0 <= args.idbr_strength <= 1
+                or not np.isfinite(args.idbr_support) or args.idbr_support <= 0
+                or not np.isfinite(args.idbr_semantic_weight) or not 0 <= args.idbr_semantic_weight <= 1
+                or args.idbr_semantic_pairs < 2 or args.idbr_semantic_candidates < 4
+                or not np.isfinite(args.idbr_semantic_temperature) or args.idbr_semantic_temperature <= 0):
+            parser.error('Invalid IDBR dimensions, schedule, strength (0..1), or support')
+        args.intent_experiment = True
+    if not np.isfinite(args.lambda_attribute_ranking) or args.lambda_attribute_ranking < 0:
+        parser.error('lambda_attribute_ranking must be finite and nonnegative')
+    if args.lambda_attribute_ranking > 0:
+        if args.intent_training != 'attribute_geometry':
+            parser.error('Attribute ranking requires the attribute_geometry training protocol')
+        if (args.attribute_ranking_budget < 2 or args.attribute_ranking_warmup < 0
+                or args.attribute_ranking_ramp < 1 or not np.isfinite(args.attribute_ranking_temperature)
+                or args.attribute_ranking_temperature <= 0):
+            parser.error('Invalid attribute ranking budget, temperature or schedule')
+    if args.intent_training in ('normalized_input', 'attribute_geometry'):
+        if args.intent_variant != 'mlp' or args.intent_source != 'dynamic' or args.encoder != 'hii':
+            parser.error('attribute_geometry requires dynamic HII with intent_variant=mlp')
+        if not np.isfinite(args.intent_geometry_weight) or args.intent_geometry_weight <= 0 or args.intent_geometry_batch < 2:
+            parser.error('Invalid intent geometry weight/batch')
+        if (args.evidence_feedback or args.pathsim_feedback or args.rank_adapter
+                or args.search_refine or args.search_prototype or args.consistent_pruning
+                or args.suspicious_boost_mode != 'legacy' or args.minmax_mode != 'legacy'
+                or args.importance_degree_mode != 'legacy'
+                or args.lambda_query_consistency > 0 or args.lambda_relation_recovery > 0
+                or args.lambda_igqc > 0 or args.lambda_ic_spnm > 0 or args.lambda_ilssc > 0):
+            parser.error('attribute_geometry must run without other experimental changes')
+        args.intent_experiment = True
+    if args.cpu_threads < 1:
+        parser.error('cpu_threads must be positive')
+    if args.eval_only:
+        requested_ckpt = args.ckpt_path or osp.join('checkpoints',
+            f'ckpt_{args.model_name}_{args.dataset}_{args.encoder}.pt' if args.model_name
+            else f'ckpt_{args.dataset}_{args.encoder}.pt')
+        if not osp.isfile(requested_ckpt):
+            parser.error(f'Checkpoint not found: {osp.abspath(requested_ckpt)}; '
+                         'provide its existing location with --ckpt_path. Evaluation cannot recover deleted weights.')
+    if args.intent_experiment and (not args.model_name or not args.query_file or not osp.isfile(args.query_file)):
+        parser.error('intent_experiment requires a separate model_name and existing query_file')
+    if args.intent_variant != 'mlp':
+        if args.intent_source != 'dynamic' or args.encoder != 'hii':
+            parser.error('Intent variants require dynamic HII')
+        if (args.intent_prototypes < 2 or not np.isfinite(args.intent_temperature)
+                or args.intent_temperature <= 0 or not np.isfinite(args.intent_residual_strength)
+                or not 0 <= args.intent_residual_strength <= 1):
+            parser.error('Invalid intent prototype count, temperature or residual strength')
+        if (args.evidence_feedback or args.pathsim_feedback or args.rank_adapter
+                or args.search_refine or args.search_prototype or args.consistent_pruning
+                or args.suspicious_boost_mode != 'legacy'
+                or args.lambda_query_consistency > 0 or args.lambda_relation_recovery > 0):
+            parser.error('Stage-1 intent variants require feedback, adapters and extra search/loss experiments disabled')
+        if not args.model_name or not args.query_file or not osp.isfile(args.query_file):
+            parser.error('Intent experiments require a separate model_name and existing fixed query_file')
+    if args.consistent_pruning:
+        if args.intent_source != 'dynamic' or args.encoder != 'hii':
+            parser.error('consistent_pruning requires dynamic HII search')
+        if (args.search_refine or args.search_prototype or args.greedy_recall_expand_size > 0
+                or args.acs_seed_topk > 0 or args.greedy_max_size > 0
+                or args.greedy_adaptive_cap_alpha > 0 or args.greedy_anomaly_alpha > 0
+                or args.greedy_init_seed_size != 1):
+            parser.error('consistent_pruning requires single-query seed, no size caps, anomaly objective or extra search stages')
+    if args.suspicious_boost_mode == 'query_gate':
+        if args.intent_source != 'dynamic' or args.encoder != 'hii':
+            parser.error('query_gate requires dynamic intent with HII search')
+        if args.suspicious_boost < 1:
+            parser.error('query_gate requires suspicious_boost >= 1')
+    if args.rank_adapter_load and not args.rank_adapter:
+        parser.error('rank_adapter_load requires rank_adapter')
+    if args.rank_adapter:
+        if not args.eval_only or not args.ckpt_path or not args.rank_adapter_path:
+            parser.error('Ranking stage requires eval_only, existing ckpt_path and separate rank_adapter_path')
+        if not args.query_file or not osp.isfile(args.query_file):
+            parser.error('Ranking stage requires existing fixed query_file')
+        if (args.encoder != 'hii' or args.intent_source != 'dynamic' or args.relation_fusion != 'icra'
+                or args.evidence_feedback or args.pathsim_feedback or args.search_refine
+                or args.search_prototype or args.eval_perturb_mode != 'none' or args.use_actor_critic):
+            parser.error('Ranking stage requires dynamic ICRA without feedback, extra search or perturbation modules')
+        if min(args.rank_adapter_steps,args.rank_train_queries,args.rank_val_queries)<1:
+            parser.error('Ranking stage counts must be positive')
+        if osp.abspath(args.rank_adapter_path)==osp.abspath(args.ckpt_path):
+            parser.error('Adapter output must differ from source checkpoint')
+    if args.feedback_policy == 'corroborated' and not args.pathsim_feedback:
+        parser.error('corroborated feedback requires --pathsim_feedback')
+    if not 0 <= args.feedback_min_support < 1 or not 0 <= args.feedback_margin < 1:
+        parser.error('feedback_min_support and feedback_margin must be in [0,1)')
+    if args.pathsim_feedback:
+        if not args.evidence_feedback or not args.perturbed_data or not os.path.isdir(args.perturbed_data):
+            parser.error('Path evidence requires evidence_feedback and raw observed perturbed_data directory')
+        if args.pathsim_seeds < 1:
+            parser.error('pathsim_seeds must be positive')
+        if args.lambda_query_consistency > 0 or args.lambda_relation_recovery > 0 or args.eval_perturb_mode != 'none':
+            parser.error('Fixed observed PathSim evidence cannot be combined with extra holdout/perturbation tasks')
+    if args.search_prototype:
+        if args.search_refine_output and osp.exists(args.search_refine_output):
+            parser.error('Search output already exists; choose a new path')
+        if args.search_refine:
+            parser.error('Choose search_prototype or search_refine, not both')
+        if args.prototype_seeds < 1 or not 0 <= args.prototype_weight <= 1:
+            parser.error('Invalid prototype parameters')
+        if args.encoder != 'hii' or args.intent_source != 'dynamic':
+            parser.error('Prototype search requires dynamic HII')
+    if args.search_refine:
+        if args.encoder != 'hii' or args.intent_source != 'dynamic':
+            parser.error('Search refinement requires dynamic HII')
+        if not 0 <= args.search_refine_weight <= 1 or args.search_refine_swaps < 0 or args.search_refine_pool < 1 or args.search_refine_min_gain < 0:
+            parser.error('Invalid search refinement parameters')
+        if args.search_refine_output and osp.exists(args.search_refine_output):
+            parser.error('Refinement output already exists; choose a new path')
+    if args.lambda_relation_recovery < 0:
+        parser.error('lambda_relation_recovery must be nonnegative')
+    if args.lambda_relation_recovery > 0:
+        if args.encoder != 'hii' or args.intent_source != 'dynamic':
+            parser.error('Relation recovery requires dynamic HII')
+        if not args.perturbed_data or not os.path.isdir(args.perturbed_data):
+            parser.error('Relation recovery requires raw observed --perturbed_data directory')
+        if args.lambda_query_consistency > 0:
+            parser.error('Evaluate relation recovery separately; disable query consistency')
+        if args.recovery_budget < 1 or not 0 < args.recovery_grad_ratio <= 1:
+            parser.error('recovery_budget >= 1, recovery_grad_ratio in (0,1] required')
+        if args.recovery_warmup < 0 or args.recovery_ramp < 1:
+            parser.error('Invalid recovery schedule')
+    if args.lambda_query_consistency < 0:
+        parser.error('lambda_query_consistency must be nonnegative')
+    if args.lambda_query_consistency > 0:
+        if args.encoder != 'hii' or args.intent_source != 'dynamic':
+            parser.error('Query consistency requires dynamic HII')
+        if not 0 < args.query_consistency_drop < 1 or args.query_consistency_budget < 2:
+            parser.error('Consistency drop must be in (0,1); budget >= 2')
+        if args.query_consistency_temperature <= 0 or args.query_consistency_warmup < 0 or args.query_consistency_ramp < 1:
+            parser.error('Invalid query-consistency temperature or schedule')
+    if args.evidence_feedback:
+        if args.encoder != 'hii' or args.intent_source != 'dynamic':
+            parser.error('--evidence_feedback requires --encoder hii --intent_source dynamic')
+        if not 0 < args.feedback_fraction <= 1 or not 0 < args.feedback_strength <= 1:
+            parser.error('feedback_fraction and feedback_strength must be in (0,1]')
+        if args.feedback_warmup < 0 or args.feedback_ramp < 1:
+            parser.error('feedback_warmup >= 0 and feedback_ramp >= 1 required')
+        if any(v > 0 for v in (args.lambda_igqc, args.lambda_ic_spnm, args.lambda_ilssc)):
+            parser.error('First feedback version requires auxiliary multi-query losses disabled')
     cs_topk = parse_topk_arg(args.cs_topk)
     cs_w_list = parse_float_list_arg(args.cs_w_list)
     trace_early_stop_w = (
@@ -1238,7 +1522,8 @@ if __name__ == '__main__':
         else None
     )
     effective_num_cand_per_node = 0 if args.disable_candidate_edges else args.num_cand_per_node
-    effective_lambda_intent = 0.0 if args.no_intent_loss else args.lambda_intent
+    effective_lambda_intent = (0.0 if args.no_intent_loss or args.intent_training == 'attribute_geometry'
+                               else args.lambda_intent)
     effective_adv_lambda = 0.0 if args.no_edge_feature_loss else args.adv_lambda
     effective_lambda_rec = 0.0 if args.no_suspicious_kl else args.lambda_rec
     effective_lambda_cand_bce = 0.0 if args.disable_candidate_edges else args.lambda_cand_bce
@@ -1322,6 +1607,13 @@ if __name__ == '__main__':
     print("Using CPU")
     program_start = t()  # 总运行时间起点 (含数据加载/建模/训练/评估)
     set_everything(args.seed)
+    if args.deterministic_graph:
+        if args.encoder != 'hii' or args.importance_degree_mode != 'legacy':
+            raise ValueError('deterministic_graph currently supports HII and legacy degree only')
+        torch.use_deterministic_algorithms(True, warn_only=False)
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        print('[deterministic-graph] strict mode; dense GCN sums; CPU auxiliary reductions')
 
     # ========== 同构图自动优化 ==========
     homogeneous_datasets = ['com-amazon', 'com-dblp', 'com-youtube', 'com-twitter', 'com-livejournal']
@@ -1413,7 +1705,10 @@ if __name__ == '__main__':
         'SAGEConv': SAGEConv,
     })[args.base_model]
 
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    device = resolve_device(args.device)
+    if device.type == 'cpu':
+        torch.set_num_threads(args.cpu_threads)
+        print(f'Using CPU: {args.cpu_threads} threads')
     if device.type == 'cuda':
         try:
             print(f"Using GPU: {torch.cuda.get_device_name(0)}")
@@ -1488,7 +1783,9 @@ if __name__ == '__main__':
                 # 新格式：目录包含与原始 datasets/ 相同格式的文件
                 # 直接用 get_cs_dataset 的逻辑加载
                 import scipy.sparse as sp
-                from utils import CS_DATASETS, _binarize_symmetric, _sparse_to_edge_index
+                from utils import (CS_DATASETS, _binarize_symmetric,
+                                   _sparse_to_edge_index, _sparsify_topk,
+                                   _validate_sparsify_topk)
 
                 cfg = CS_DATASETS[perturbed_dataset_name]
                 pert_dir = args.perturbed_data
@@ -1503,8 +1800,13 @@ if __name__ == '__main__':
                 labels = np.load(os.path.join(pert_dir, 'labels.npy'))
                 y = torch.from_numpy(labels.astype(np.int64))
 
-                # 加载默认元路径 → edge_index
-                paths_to_merge = cfg['default']
+                # 加载默认元路径 → edge_index（尊重 --meta_path 参数）
+                if args.meta_path and args.meta_path != 'all':
+                    paths_to_merge = [args.meta_path]
+                elif args.meta_path == 'all':
+                    paths_to_merge = cfg['meta_paths']
+                else:
+                    paths_to_merge = cfg['default']
                 adj = None
                 for mp in paths_to_merge:
                     m = sp.load_npz(os.path.join(pert_dir, mp))
@@ -1515,28 +1817,71 @@ if __name__ == '__main__':
 
                 data = Data(x=x, edge_index=edge_index, y=y)
 
-                # cs_edge_index: 合并所有元路径
+                # 生成 train/val/test mask（60/20/20 划分）
+                num_nodes = x.size(0)
+                labeled_indices = torch.where(y >= 0)[0]
+                n_labeled = labeled_indices.size(0)
+                perm = torch.randperm(n_labeled)
+                n_train = int(0.6 * n_labeled)
+                n_val = int(0.2 * n_labeled)
+                data.train_mask = torch.zeros(num_nodes, dtype=torch.bool)
+                data.val_mask = torch.zeros(num_nodes, dtype=torch.bool)
+                data.test_mask = torch.zeros(num_nodes, dtype=torch.bool)
+                data.train_mask[labeled_indices[perm[:n_train]]] = True
+                data.val_mask[labeled_indices[perm[n_train:n_train + n_val]]] = True
+                data.test_mask[labeled_indices[perm[n_train + n_val:]]] = True
+
+                # cs_edge_index: 合并元路径（尊重 --meta_path 参数）
+                if args.meta_path and args.meta_path != 'all':
+                    cs_paths = [args.meta_path]
+                elif args.meta_path == 'all':
+                    cs_paths = cfg['meta_paths']
+                else:
+                    cs_paths = cfg['default']
                 cs_adj = None
-                for mp in cfg['meta_paths']:
+                for mp in cs_paths:
                     m = sp.load_npz(os.path.join(pert_dir, mp))
                     m = (m > 0).astype(np.float64)
                     cs_adj = m if cs_adj is None else cs_adj + m
                 cs_adj = _binarize_symmetric(cs_adj)
                 data.cs_edge_index = _sparse_to_edge_index(cs_adj)
-                print(f"  [cs_full_graph] merged {cfg['meta_paths']} -> "
+                print(f"  [cs_full_graph] merged {cs_paths} -> "
                       f"{data.cs_edge_index.size(1)} directed edges")
 
-                # 多关系: edge_index_list
+                # 多关系: edge_index_list（尊重 --meta_path 参数）
+                if args.meta_path and args.meta_path != 'all':
+                    multi_paths = [args.meta_path]
+                elif args.meta_path == 'all':
+                    multi_paths = cfg['meta_paths']
+                else:
+                    multi_paths = cfg['default']
                 edge_index_list = []
                 relation_names = []
-                for mp in cfg['meta_paths']:
-                    m = sp.load_npz(os.path.join(pert_dir, mp))
-                    m = _binarize_symmetric(m)
+                training_adj = None
+                if args.sparsify_topk is not None:
+                    _validate_sparsify_topk(args.sparsify_topk)
+                for mp in multi_paths:
+                    m_raw = sp.load_npz(os.path.join(pert_dir, mp))
+                    if (args.sparsify_topk is not None
+                            and m_raw.nnz / max(m_raw.shape[0], 1) > args.sparsify_topk):
+                        m = _sparsify_topk(m_raw, args.sparsify_topk)
+                        print(f"  [sparsify] {mp}: {m_raw.nnz} -> {m.nnz} edges "
+                              f"(top-k={args.sparsify_topk})")
+                    else:
+                        m = _binarize_symmetric(m_raw)
+                    training_adj = m if training_adj is None else training_adj.maximum(m)
                     edge_index_list.append(_sparse_to_edge_index(m))
                     relation_names.append(mp.replace('.npz', ''))
                 data.edge_index_list = edge_index_list
                 data.num_relations = len(edge_index_list)
                 data.relation_names = relation_names
+                # Keep every selected relation in the training union, but avoid
+                # passing the dense search graph to auxiliary training steps.
+                if args.sparsify_topk is not None:
+                    data.edge_index = _sparse_to_edge_index(
+                        _binarize_symmetric(training_adj))
+                if not args.cs_full_graph:
+                    data.cs_edge_index = data.edge_index
 
                 print(f"\nLoaded from perturbed directory files")
 
@@ -1583,11 +1928,38 @@ if __name__ == '__main__':
 
         print(f"{'='*60}\n")
 
+    if mask_info and (mask_info.get('mask_name') == 'raw_multi_mixed_del05_add05'
+                      or mask_info.get('metric_protocol') == 'raw_union_v1'):
+        if args.meta_path != 'all' or not args.cs_full_graph or args.eval_perturb_mode != 'none':
+            raise ValueError('Raw mixed union metrics require meta_path=all, cs_full_graph and eval_perturb_mode=none')
+        print('[metrics] query-macro P/R/F1/Jaccard; ARR_union excludes empty targets; MDR/ACS disabled')
+
     # 兼容: 没有 edge_index_list 的数据集补齐
     if not hasattr(data, 'edge_index_list'):
         data.edge_index_list = None
         data.num_relations = 1
     use_multi = (args.encoder == 'hii') and getattr(data, 'num_relations', 1) > 1
+    if args.rank_adapter and not use_multi:
+        raise ValueError('Ranking adapter requires multiple relations')
+    if args.evidence_feedback and not use_multi:
+        raise ValueError('Evidence feedback requires multiple relations; use --meta_path all')
+    if args.lambda_query_consistency > 0 and not use_multi:
+        raise ValueError('Query consistency requires multiple relations; use --meta_path all')
+    if (args.search_refine or args.search_prototype) and not use_multi:
+        raise ValueError('Search refinement requires multiple relations')
+    recovery_observed = None
+    if args.lambda_relation_recovery > 0:
+        if not use_multi:
+            raise ValueError('Relation recovery requires multiple relations')
+        import scipy.sparse as sp
+        recovery_observed = []
+        for name in data.relation_names:
+            observed = sp.load_npz(osp.join(args.perturbed_data, name + '.npz')).tocsr()
+            if observed.shape != (data.num_nodes, data.num_nodes):
+                raise ValueError('Observed relation/node shape mismatch')
+            observed = (observed.maximum(observed.T) > 0).astype(np.uint8)
+            recovery_observed.append(observed)
+        print('[relation-recovery] negative exclusion uses full observed relations, no attack truth')
 
     data.edge_index = to_undirected(data.edge_index)
     num_features = data.x.shape[1]
@@ -1619,18 +1991,23 @@ if __name__ == '__main__':
 
     # 检测 GPU 显存, 动态调整采样阈值
     gpu_memory_gb = 0
-    if torch.cuda.is_available():
-        gpu_memory_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
+    if device.type == 'cuda':
+        gpu_memory_gb = torch.cuda.get_device_properties(device).total_memory / 1e9
         print(f"[data] GPU memory: {gpu_memory_gb:.1f} GB")
 
     # 根据显存调整阈值: 全图 GCN 显存占用 = O(E × hidden_dim)
-    # 即使 24GB, 1M+ 边的全图 GCN 也会 OOM
     if gpu_memory_gb >= 20:
         # 24GB GPU: 节点 >80K 或 边 >500K 就采样 (保守)
         node_threshold = 80000
-        edge_threshold = 500000
+        edge_threshold = 5000000
         target_nodes = 60000
-        print(f"[data] Using high-memory thresholds (80K nodes, 500K edges)")
+        print(f"[data] Using high-memory thresholds (80K nodes, 5M edges)")
+    elif gpu_memory_gb >= 16:
+        # 16GB GPU: 节点 >50K 或 边 >5M 采样
+        node_threshold = 50000
+        edge_threshold = 5000000
+        target_nodes = 40000
+        print(f"[data] Using medium-memory thresholds (50K nodes, 5M edges)")
     else:
         # 12GB GPU: 节点 >50K 或 边 >300K 采样
         node_threshold = 50000
@@ -1640,7 +2017,20 @@ if __name__ == '__main__':
 
     # 大图自动子图采样
     should_sample = (num_nodes > node_threshold) or (num_edges > edge_threshold)
+    if args.eval_only and should_sample:
+        # Evaluation must keep the training graph and original query IDs.
+        # Switching devices must never silently change the evaluated dataset.
+        print('[eval] automatic subgraph sampling disabled; preserving node IDs and full input graph')
+        should_sample = False
     if should_sample:
+        if distribution_enabled:
+            raise ValueError('IDBR v1 requires original node IDs; automatic subgraph sampling is unsupported')
+        if args.rank_adapter:
+            raise ValueError('Ranking stage requires original node ids; automatic subgraph sampling is unsupported')
+        if args.pathsim_feedback:
+            raise ValueError('Path evidence requires original node ids; disable automatic node relabeling')
+        if args.lambda_relation_recovery > 0:
+            raise ValueError('Relation recovery cannot use automatic node relabeling; lower training edge count explicitly')
         target_nodes = min(target_nodes, num_nodes // 2)
         print(f"[WARNING] 大图检测 ({num_nodes} nodes, {num_edges} edges). 超出阈值, 启用子图采样.")
         print(f"  [AUTO] 采样到 {target_nodes} 个节点及其邻域")
@@ -1682,9 +2072,21 @@ if __name__ == '__main__':
     # ========== 意图 ==========
     rng_q = torch.Generator().manual_seed(args.seed)  # 动态意图采样查询节点用
     if args.intent_source == 'dynamic':
-        intent_generator = QueryIntentGenerator(num_features, args.intent_dim).to(device)
+        intent_generator = build_query_intent(num_features, args.intent_dim,
+            args.intent_variant, args.intent_prototypes, args.intent_temperature,
+            args.intent_residual_strength, training=args.intent_training).to(device)
         intent_vector = None  # 训练循环中每轮动态生成
         print(f"[intent] dynamic query-based, dim={args.intent_dim}")
+        print(f'[intent-config] variant={args.intent_variant} '
+              f'parameters={sum(p.numel() for p in intent_generator.parameters())} '
+              f'K={args.intent_prototypes} tau={args.intent_temperature} '
+              f'strength={args.intent_residual_strength}')
+        if args.intent_training == 'normalized_input':
+            print(f'[intent-training] normalized_input: RMS-scaled attributes; geometry loss disabled; '
+                  f'global intent loss weight={effective_lambda_intent}')
+        if args.intent_training == 'attribute_geometry':
+            print('[intent-training] attribute_geometry: RMS-scaled attributes; '
+                  'global intent loss disabled; batch geometry + variance floor on main optimizer')
     else:
         intent_generator = None
         intent_vector = build_intent_vector(
@@ -1735,11 +2137,25 @@ if __name__ == '__main__':
         encoder = FrozenEmbeddingEncoder(n2v_emb).to(device)
         print(f"[encoder] Node2Vec (frozen, pre-computed)")
     elif use_multi:
+        path_provider = None
+        if args.pathsim_feedback:
+            from pathsim_evidence import ObservedPathEvidence
+            path_provider = ObservedPathEvidence(args.perturbed_data,data.relation_names,data.num_nodes,
+                fallback=args.pathsim_fallback,seeds=args.pathsim_seeds)
+            print(f'[path-evidence] {path_provider.manifest}')
+            print(f'[feedback-policy] policy={args.feedback_policy} '
+                  f'min_support={args.feedback_min_support} margin={args.feedback_margin}')
+            if all(kind=='unavailable' for kind in path_provider.kinds):
+                raise ValueError('No valid path-count evidence. Explicitly select observed_cosine proxy or supply valid observed counts.')
         encoder = MultiRelationEncoder(
             num_features, args.num_hidden, activation, args.intent_dim,
             num_relations=data.num_relations, num_layers=args.num_layers,
             heads=args.hii_heads, icra_heads=args.icra_heads,
-            icra_dim=args.icra_dim, relation_fusion=args.relation_fusion
+            icra_dim=args.icra_dim, relation_fusion=args.relation_fusion,
+            evidence_feedback=args.evidence_feedback,
+            feedback_fraction=args.feedback_fraction, feedback_strength=args.feedback_strength,
+            path_provider=path_provider, feedback_policy=args.feedback_policy,
+            feedback_min_support=args.feedback_min_support, feedback_margin=args.feedback_margin
         ).to(device)
         print(f"[encoder] MultiRelation+{args.relation_fusion.upper()}  R={data.num_relations} "
               f"hii_heads={args.hii_heads} icra_heads={args.icra_heads} "
@@ -1764,9 +2180,15 @@ if __name__ == '__main__':
 
     # 创新点四: 可疑节点识别器 (随主模型一起优化)
     suspicious_identifier = SuspiciousNodeIdentifier(
-        args.num_hidden, args.intent_dim, top_k=args.top_k_suspicious
+        args.num_hidden, args.intent_dim, top_k=args.top_k_suspicious,
+        degree_mode=args.importance_degree_mode
     ).to(device)
 
+    if args.deterministic_graph:
+        if data.num_nodes > 6000:
+            raise ValueError('deterministic_graph is limited to 6000 nodes')
+        from deterministic_graph import enable_deterministic_graph
+        enable_deterministic_graph(encoder, suspicious_identifier)
     train_params = (list(contrastive_model.parameters())
                     + list(suspicious_identifier.parameters()))
     if intent_generator is not None:
@@ -1787,20 +2209,56 @@ if __name__ == '__main__':
         cand_intent_dist_k=args.cand_intent_dist_k,
         cand_intent_dist_tau=args.cand_intent_dist_tau
     ).to(device)
+    from minmax_roles import adversary_parameters, MinMaxRoles
+    attack_params = adversary_parameters(adv_model, strict=args.minmax_mode=='strict')
+    if intent_generator is not None:
+        intent_ids = {id(p) for p in intent_generator.parameters()}
+        if intent_ids & {id(p) for p in attack_params} or not intent_ids <= {id(p) for p in train_params}:
+            raise RuntimeError('Intent parameters must belong only to the main optimizer')
     optimizer_adv = torch.optim.Adam(
-        adv_model.parameters(), lr=args.learning_rate_adv,
+        attack_params, lr=args.learning_rate_adv,
         weight_decay=args.wd_adv
     )
+    minmax_roles = (MinMaxRoles(contrastive_model,adv_model,suspicious_identifier,intent_generator)
+                    if args.minmax_mode=='strict' else None)
+    overlap = len({id(p) for p in train_params} & {id(p) for p in attack_params})
+    if args.deterministic_graph:
+        from idbr_distribution import parameter_identity
+        print('[repeatability-init]', parameter_identity(encoder, intent_generator, suspicious_identifier, adv_model), flush=True)
+    print(f'[training-protocol] minmax={args.minmax_mode} optimizer_overlap={overlap} '
+          f'importance_degree={args.importance_degree_mode}',flush=True)
 
     # ========== 断点续训 (checkpoint / resume) ==========
+    if distribution_enabled:
+        if not use_multi or data.num_relations < 2:
+            raise ValueError('IDBR v1 requires at least two observed relations')
+        if args.idbr_clusters >= data.num_nodes:
+            raise ValueError('IDBR clusters must be smaller than node count')
+        encoder.distribution_support = args.idbr_support
     # 每轮把最新状态原子写入单个文件(覆盖旧的); 崩溃后 --resume 从中断处继续。
     ckpt_name = (f'ckpt_{args.model_name}_{args.dataset}_{args.encoder}.pt'
                  if args.model_name else f'ckpt_{args.dataset}_{args.encoder}.pt')
     ckpt_path = args.ckpt_path or osp.join('checkpoints', ckpt_name)
+    if (args.intent_experiment or args.intent_variant != 'mlp') and not args.eval_only and not args.resume and osp.exists(ckpt_path):
+        raise FileExistsError(f'Intent experiment checkpoint exists: {ckpt_path}; use a new model_name or --resume')
     os.makedirs(osp.dirname(ckpt_path) or '.', exist_ok=True)
 
     def _save_ckpt(path, epoch, train_elapsed):
         ckpt = {
+            'config': vars(args),
+            'idbr_cache': (encoder.intent_distribution.export()
+                if (args.idbr_fusion or getattr(args, 'semantic_mode', 'off') != 'off') and encoder.intent_distribution is not None else None),
+            'semantic_scale': getattr(encoder, 'semantic_scale', 0.0),
+            'semantic_cache': (encoder.semantic_aggregation.export()
+                if getattr(encoder, 'semantic_aggregation', None) is not None else None),
+            'idbr_semantic_targets': (getattr(encoder, 'idbr_semantic_targets', None).export()
+                if getattr(encoder, 'idbr_semantic_targets', None) is not None else None),
+            'idbr_semantic_loss_scale': getattr(encoder, 'idbr_semantic_loss_scale', 0.0),
+            'idbr_semantic_intent': getattr(encoder, 'idbr_semantic_intent', None),
+            'idbr_scale': getattr(encoder, 'distribution_scale', 0.0),
+            'feedback_scale': getattr(encoder, 'feedback_scale', 1.0),
+            'path_evidence_manifest': (encoder.feedback.path_provider.manifest
+                if args.pathsim_feedback else None),
             'epoch': epoch,
             'train_elapsed': train_elapsed,
             'contrastive_model': contrastive_model.state_dict(),
@@ -1812,6 +2270,7 @@ if __name__ == '__main__':
                                  if intent_generator is not None else None),
             'rng_q': rng_q.get_state(),
             'torch_rng': torch.get_rng_state(),
+            'cuda_rng': (torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None),
             'numpy_rng': np.random.get_state(),
             'python_rng': random.getstate(),
         }
@@ -1820,16 +2279,78 @@ if __name__ == '__main__':
         os.replace(tmp, path)   # 原子替换: 即使写盘时崩溃也不损坏旧存档
 
     def _load_ckpt(path):
-        ckpt = torch.load(path, map_location=device, weights_only=False)
+        import inspect
+        load_options = {'weights_only': False} if 'weights_only' in inspect.signature(torch.load).parameters else {}
+        ckpt = torch.load(path, map_location='cpu', **load_options)
+        saved_cfg = ckpt.get('config', {})
+        if saved_cfg.get('deterministic_graph', False) != getattr(args, 'deterministic_graph', False):
+            raise ValueError('Checkpoint deterministic_graph protocol mismatch; use a new training run')
+        from idbr_distribution import validate_config
+        validate_config(saved_cfg, vars(args))
+        validate_intent_checkpoint(saved_cfg, vars(args))
+        for key in ('minmax_mode','importance_degree_mode'):
+            if saved_cfg.get(key,'legacy') != getattr(args,key):
+                raise ValueError(f'Checkpoint configuration mismatch: {key}; start a separate training run')
+        # Pre-policy checkpoints implement legacy selection. Never silently
+        # reinterpret a trained checkpoint using a different evidence rule.
+        for key, default in (('feedback_policy','legacy'),
+                             ('feedback_min_support',.6), ('feedback_margin',.1)):
+            if saved_cfg.get(key, default) != getattr(args,key):
+                raise ValueError(f'Checkpoint configuration mismatch: {key}')
+        for key in ('evidence_feedback', 'feedback_fraction', 'feedback_strength',
+                    'pathsim_feedback','pathsim_fallback','pathsim_seeds'):
+            if key in saved_cfg and saved_cfg[key] != getattr(args, key):
+                raise ValueError(f'Checkpoint configuration mismatch: {key}')
+        if args.pathsim_feedback and ckpt.get('path_evidence_manifest') != encoder.feedback.path_provider.manifest:
+            raise ValueError('Observed path evidence differs from checkpoint manifest')
+        if args.evidence_feedback:
+            encoder.feedback_scale = ckpt.get('feedback_scale', 1.0)
         contrastive_model.load_state_dict(ckpt['contrastive_model'])
         suspicious_identifier.load_state_dict(ckpt['suspicious_identifier'])
         adv_model.load_state_dict(ckpt['adv_model'])
-        optimizer_train.load_state_dict(ckpt['optimizer_train'])
-        optimizer_adv.load_state_dict(ckpt['optimizer_adv'])
+        if args.idbr_fusion or getattr(args, 'semantic_mode', 'off') != 'off':
+            from idbr_distribution import FixedIntentDistribution, graph_identity, observed_matrices
+            cache_state = ckpt.get('idbr_cache')
+            if cache_state is None and ckpt['epoch'] >= args.idbr_warmup:
+                raise ValueError('IDBR checkpoint is missing the trained distribution cache')
+            if args.eval_only and cache_state is None:
+                raise ValueError('IDBR evaluation requires a post-warmup checkpoint')
+            if cache_state is not None:
+                identity = graph_identity(data.x, observed_matrices(data.edge_index_list, data.num_nodes), data.relation_names)
+                encoder.intent_distribution = FixedIntentDistribution.restore(cache_state, identity)
+                if (cache_state['metadata']['epoch'] != args.idbr_warmup
+                        or cache_state['metadata']['clusters'] != args.idbr_clusters
+                        or tuple(cache_state['distributions'].shape[:2]) != (data.num_relations, data.num_nodes)):
+                    raise ValueError('IDBR checkpoint cache metadata/shape mismatch')
+                encoder.distribution_scale = ckpt['idbr_scale']
+                if getattr(args, 'semantic_mode', 'off') != 'off':
+                    from intent_semantic_aggregation import IntentSemanticAggregation
+                    if ckpt.get('semantic_cache') is None:
+                        raise ValueError('Semantic checkpoint is missing multihop distributions')
+                    encoder.semantic_aggregation = IntentSemanticAggregation.restore(encoder.intent_distribution,
+                        ckpt['semantic_cache'], args.semantic_mode, args.semantic_rho)
+                    encoder.semantic_scale = ckpt['semantic_scale']
+                print('[idbr-cache] restored', encoder.intent_distribution.diagnostics(), flush=True)
+        if getattr(args, 'idbr_semantic_loss', False) and ckpt.get('idbr_semantic_targets') is not None:
+            from idbr_semantic_loss import RelationSemanticTargets
+            encoder.idbr_semantic_targets = RelationSemanticTargets.restore(
+                ckpt['idbr_semantic_targets'], data.relation_names, args.idbr_semantic_temperature,
+                data.x,data.edge_index_list)
+            encoder.idbr_semantic_loss_scale = ckpt.get('idbr_semantic_loss_scale', 0.0)
+            encoder.idbr_semantic_intent = ckpt.get('idbr_semantic_intent')
+            if encoder.idbr_semantic_intent is None:
+                raise ValueError('Checkpoint missing fixed semantic reference intent')
+        elif getattr(args,'idbr_semantic_loss',False) and ckpt['epoch'] >= args.idbr_warmup:
+            raise ValueError('Checkpoint is missing IDBR semantic targets; use a fresh model_name')
+        if not args.eval_only:
+            optimizer_train.load_state_dict(ckpt['optimizer_train'])
+            optimizer_adv.load_state_dict(ckpt['optimizer_adv'])
         if intent_generator is not None and ckpt.get('intent_generator'):
             intent_generator.load_state_dict(ckpt['intent_generator'])
         rng_q.set_state(ckpt['rng_q'])
         torch.set_rng_state(ckpt['torch_rng'])
+        if ckpt.get('cuda_rng') is not None and torch.cuda.is_available():
+            torch.cuda.set_rng_state_all(ckpt['cuda_rng'])
         if ckpt.get('numpy_rng') is not None:
             np.random.set_state(ckpt['numpy_rng'])
         if ckpt.get('python_rng') is not None:
@@ -1851,6 +2372,11 @@ if __name__ == '__main__':
     elif args.resume:
         print(f'[ckpt] 未找到存档 {ckpt_path}, 从头开始训练')
 
+    if args.intent_experiment or args.intent_variant != 'mlp':
+        from intent_experiment import save_manifest
+        save_manifest(run_log_path + '.intent_manifest.json', vars(args), ckpt_path,
+                      intent_generator, data.relation_names if use_multi else [])
+
     # ========== 日志 ==========
     log_dir = "log"
     os.makedirs(log_dir, exist_ok=True)
@@ -1866,17 +2392,8 @@ if __name__ == '__main__':
         info = adv_m(data.x, data.edge_index, ones, intent)
         aw, rw, rg, cw = generate_ar_edge_weight(info, args.adv_temp, args.bias)
         aw2 = torch.cat([aw, aw], dim=0)
-        rw2 = torch.cat([rw, rw], dim=0)
         za = cont_m(data.x, data.edge_index, aw2, intent)
-        ce = info['cand_edges']
-        if cw.numel() > 0:
-            cb = torch.cat([ce, ce.flip(0)], dim=1)
-            cwb = torch.cat([cw, cw], dim=0)
-            rei = torch.cat([data.edge_index, cb], dim=1)
-            rew = torch.cat([rw2, cwb], dim=0)
-        else:
-            rei = data.edge_index
-            rew = rw2
+        rei, rew = build_reconstruction_edges(data.edge_index, rw, info['cand_edges'], cw)
         zr = cont_m(data.x, rei, rew, intent)
         if effective_lambda_cand_bce > 0:
             cand_logits = info['cand_edge_logits']
@@ -1904,17 +2421,10 @@ if __name__ == '__main__':
         for r, info in enumerate(infos):
             aw, rw, rg, cw = generate_ar_edge_weight(info, args.adv_temp, args.bias)
             adv_ws.append(torch.cat([aw, aw], dim=0))
-            ei_r = data.edge_index_list[r]
-            rw2 = torch.cat([rw, rw], dim=0)
-            ce = info['cand_edges']
-            if cw.numel() > 0:
-                cb = torch.cat([ce, ce.flip(0)], dim=1)
-                cwb = torch.cat([cw, cw], dim=0)
-                rec_ei_list.append(torch.cat([ei_r, cb], dim=1))
-                rec_ew_list.append(torch.cat([rw2, cwb], dim=0))
-            else:
-                rec_ei_list.append(ei_r)
-                rec_ew_list.append(rw2)
+            rei, rew = build_reconstruction_edges(
+                data.edge_index_list[r], rw, info['cand_edges'], cw)
+            rec_ei_list.append(rei)
+            rec_ew_list.append(rew)
             regs.append(rg)
             fea_ups.append(info['upper_edge_fea'])
             fea_los.append(info['lower_edge_fea'])
@@ -1923,7 +2433,7 @@ if __name__ == '__main__':
                 cand_targets.append(info['cand_edge_targets'])
                 num_cand += info['cand_edges'].size(1)
         za = cont_m(data.x, data.edge_index_list, adv_ws, intent)
-        _, zr, alpha = cont_m.encoder.encode_per_relation(
+        raw_zs, zr, alpha = cont_m.encoder.encode_per_relation(
             data.x, rec_ei_list, rec_ew_list, intent)
         reg_mean = torch.stack(regs).mean()
         if effective_lambda_cand_bce > 0:
@@ -1935,6 +2445,7 @@ if __name__ == '__main__':
             num_cand = 0
         edge_aux = {
             'alpha': alpha,
+            'relation_raw': raw_zs,
             'cand_logits': cand_logits,
             'cand_targets': cand_targets,
             'num_cand': num_cand,
@@ -1995,11 +2506,27 @@ if __name__ == '__main__':
     prev = t()
     epoch = start_epoch - 1             # 续训跳过循环时兜底: 最后已完成的轮次
     for epoch in range(start_epoch, args.num_epochs + 1):
+        if args.idbr_semantic_loss:
+            encoder.idbr_semantic_loss_scale = min(1., max(0.,
+                (epoch-args.idbr_warmup)/args.idbr_ramp))
+        if args.semantic_mode != 'off':
+            encoder.semantic_scale = args.semantic_strength * min(1., max(0.,
+                (epoch-args.idbr_warmup)/args.idbr_ramp))
+        if args.idbr_fusion:
+            encoder.distribution_scale = args.idbr_strength * min(1.0, max(0.0,
+                (epoch - args.idbr_warmup) / args.idbr_ramp))
+        if args.evidence_feedback:
+            encoder.feedback_scale = min(1.0, max(0.0,
+                (epoch - args.feedback_warmup) / args.feedback_ramp))
         # 动态意图: 每轮采样一个查询节点, 由其特征生成意图(端到端训练生成器)
         if intent_generator is not None:
             q_epoch = torch.randint(0, data.num_nodes, (1,),
                                     generator=rng_q).item()
             intent_vector = intent_generator(data.x[q_epoch])
+            if args.idbr_fusion:
+                encoder.set_distribution_query(q_epoch)
+            if args.evidence_feedback:
+                encoder.set_feedback_query(q_epoch)
         # Phase1 把意图当固定输入(detach), 仅 Phase2 训练意图生成器
         intent_p1 = intent_vector.detach()
 
@@ -2017,6 +2544,9 @@ if __name__ == '__main__':
         adv_model.train()
         adv_model.zero_grad()
         contrastive_model.eval()
+
+        if minmax_roles is not None:
+            minmax_roles.activate(attack=True)
 
         z_adv, z_rec, reg, fea_up, fea_lo, _ = build_views(
             adv_model, contrastive_model, intent_p1)
@@ -2038,6 +2568,9 @@ if __name__ == '__main__':
         contrastive_model.train()
         optimizer_train.zero_grad()
         adv_model.eval()
+
+        if minmax_roles is not None:
+            minmax_roles.activate(attack=False)
 
         # 动态模式: 重新从同一个查询节点生成意图(这次保留梯度, 训练生成器)
         if intent_generator is not None:
@@ -2170,6 +2703,35 @@ if __name__ == '__main__':
             lambda_cand_bce=effective_lambda_cand_bce
         )
         model_loss = model_loss + effective_lambda_rec * l_susp
+        idbr_sem_stats = dict(status='disabled')
+        if args.idbr_semantic_loss and encoder.idbr_semantic_targets is not None:
+            # Distill clean observed relation embeddings under exactly the
+            # same fixed reference intent used to create the IDBR targets.
+            # Do not use the augmented reconstruction graph or random q intent.
+            semantic_zs = encoder.encode_raw_relations(
+                data.x, data.edge_index_list, ones_list, encoder.idbr_semantic_intent)
+            idbr_sem_loss, idbr_sem_stats = encoder.idbr_semantic_targets.loss(semantic_zs)
+            idbr_sem_weight = args.idbr_semantic_weight * encoder.idbr_semantic_loss_scale
+            model_loss = model_loss + idbr_sem_weight * idbr_sem_loss
+            idbr_sem_stats['weight'] = idbr_sem_weight
+            idbr_sem_stats['loss'] = float(idbr_sem_loss.detach())
+        # Use the already computed query-conditioned graph views. Attribute
+        # targets are independent of current graph predictions and ground truth.
+        if args.lambda_attribute_ranking > 0:
+            from query_attribute_ranking import query_attribute_ranking_loss
+            ranking_scale = min(1., max(0.,
+                (epoch-args.attribute_ranking_warmup)/args.attribute_ranking_ramp))
+            ranking_stats = dict(status='warmup')
+            if ranking_scale > 0:
+                attribute_rank_loss, ranking_stats = query_attribute_ranking_loss(
+                    z_adv, z_rec, data.x, q_epoch, args.attribute_ranking_budget,
+                    seed=args.seed+2000003*epoch, temperature=args.attribute_ranking_temperature)
+                if attribute_rank_loss is not None:
+                    model_loss = model_loss + args.lambda_attribute_ranking * ranking_scale * attribute_rank_loss
+                del attribute_rank_loss
+            if epoch == 1 or epoch % 10 == 0:
+                print(f'[attribute-ranking] epoch={epoch} weight={args.lambda_attribute_ranking*ranking_scale:.4f} '
+                      f'{ranking_stats}', flush=True)
 
         # ICRA 关系熵正则: 最大化关系权重熵, 防止融合塌缩到单一 meta-path
         if use_multi and args.lambda_rel_entropy > 0 and alpha is not None:
@@ -2177,7 +2739,52 @@ if __name__ == '__main__':
             model_loss = model_loss - args.lambda_rel_entropy * ent
 
         model_loss.backward()
+        if args.intent_training == 'attribute_geometry':
+            from intent_geometry import attribute_geometry_loss
+            geometry_loss, geometry_stats = attribute_geometry_loss(
+                intent_generator, data.x, args.intent_geometry_batch, args.seed + 1000003*epoch)
+            if geometry_loss is not None:
+                (args.intent_geometry_weight * geometry_loss).backward()
+            if epoch == 1 or epoch % 10 == 0:
+                print(f'[intent-geometry] epoch={epoch} weight={args.intent_geometry_weight} {geometry_stats}', flush=True)
+            del geometry_loss
+        # Backward separately after the main graph is freed: do not retain
+        # two complete training graphs simultaneously. One optimizer step.
+        if args.lambda_query_consistency > 0:
+            qc_scale = min(1.0, max(0.0,
+                (epoch - args.query_consistency_warmup) / args.query_consistency_ramp))
+            if qc_scale > 0:
+                from query_consistency import query_consistency_loss
+                qc_loss, qc_stats = query_consistency_loss(
+                    contrastive_model, intent_generator, data.x,
+                    data.edge_index_list, ones_list, q_epoch,
+                    rate=args.query_consistency_drop, budget=args.query_consistency_budget,
+                    temperature=args.query_consistency_temperature,
+                    seed=args.seed + 1000003 * epoch, relation_index=(epoch - 1) % data.num_relations)
+                qc_weight = args.lambda_query_consistency * qc_scale
+                (qc_weight * qc_loss).backward()
+                print(f'[query-consistency] {qc_stats} weight={qc_weight:.4f}', flush=True)
+                del qc_loss
+        if args.lambda_relation_recovery > 0:
+            rr_scale = min(1.0, max(0.0,
+                (epoch - args.recovery_warmup) / args.recovery_ramp))
+            if rr_scale > 0:
+                from relation_recovery import recovery_loss, add_bounded_auxiliary_gradients
+                rr_loss, rr_stats = recovery_loss(
+                    contrastive_model, intent_generator, data.x,
+                    data.edge_index_list, ones_list, recovery_observed, q_epoch,
+                    relation_index=(epoch-1) % data.num_relations,
+                    budget=args.recovery_budget, seed=args.seed + 1000003*epoch)
+                if rr_loss is not None:
+                    rr_stats.update(add_bounded_auxiliary_gradients(
+                        rr_loss, train_params,
+                        weight=args.lambda_relation_recovery*rr_scale,
+                        max_ratio=args.recovery_grad_ratio))
+                print(f'[relation-recovery] {rr_stats}', flush=True)
+                del rr_loss
         optimizer_train.step()
+        if minmax_roles is not None:
+            minmax_roles.restore()
 
         now = t()
         msg = (
@@ -2185,6 +2792,9 @@ if __name__ == '__main__':
             f'con={loss_info["contrastive"]:.4f}, '
             f'intent={loss_info["intent"]:.4f}, '
             f'rec={loss_info["reconstruction"]:.4f}, '
+            + (f'idbr_sem={idbr_sem_stats.get("loss", 0.):.4f}, '
+               f'idbr_w={idbr_sem_stats.get("weight", 0.):.4f}, '
+               if args.idbr_semantic_loss else '')
             + (f'cand_bce={loss_info["cand_bce"]:.4f}, '
                f'n_cand={loss_info["num_cand_edges"]}, '
                if effective_lambda_cand_bce > 0 else '')
@@ -2229,6 +2839,22 @@ if __name__ == '__main__':
                 f'{n}:{w:.3f}' for n, w in
                 zip(data.relation_names, rel_w.tolist())) + ']'
         print(msg)
+        if args.intent_training == 'attribute_geometry' and (epoch == 1 or epoch % 10 == 0):
+            from intent_geometry import intent_geometry_diagnostics
+            print(f'[intent-geometry-check] {intent_geometry_diagnostics(intent_generator,data.x)}', flush=True)
+        if hasattr(intent_generator, 'diagnostics') and (epoch == 1 or epoch % 10 == 0):
+            print(f'[intent-diagnostics] epoch={epoch} {intent_generator.diagnostics(data.x)}', flush=True)
+        if args.evidence_feedback:
+            print(f'[feedback] {encoder.feedback.last_stats}', flush=True)
+        if args.idbr_fusion and (epoch == 1 or epoch % 10 == 0):
+            idbr_status = ('disabled_zero_strength' if args.idbr_strength == 0 else
+                           'warmup' if encoder.intent_distribution is None else 'inactive')
+            print('[idbr-fusion]', encoder.distribution_stats or
+                  dict(status=idbr_status, scale=encoder.distribution_scale), flush=True)
+        if args.semantic_mode != 'off' and (epoch == 1 or epoch % 10 == 0):
+            print('[semantic-aggregation]', encoder.semantic_aggregation.stats
+                if encoder.semantic_aggregation is not None and encoder.semantic_scale > 0
+                else dict(status='zero_strength' if args.semantic_strength == 0 else 'warmup'), flush=True)
         prev = now
 
         # 显式释放 Phase 2 张量, 避免累积到下一 epoch (日志打印完毕后再释放)
@@ -2246,6 +2872,38 @@ if __name__ == '__main__':
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
+        if (args.idbr_fusion or args.semantic_mode != 'off') and epoch == args.idbr_warmup and encoder.intent_distribution is None:
+            if args.deterministic_graph:
+                from idbr_distribution import parameter_identity
+                print('[repeatability-warmup]', parameter_identity(encoder, intent_generator, suspicious_identifier, adv_model), flush=True)
+            from idbr_distribution import build_cache
+            cache_start = t()
+            print('[idbr-cache] building fixed reference distributions...', flush=True)
+            encoder.intent_distribution = build_cache(encoder, intent_generator, data.x,
+                data.edge_index_list, ones_list, data.relation_names, args.idbr_clusters,
+                args.idbr_pca_dim, args.seed + 314159, epoch)
+            print('[idbr-cache]', encoder.intent_distribution.diagnostics(), flush=True)
+            if args.semantic_mode != 'off':
+                from intent_semantic_aggregation import IntentSemanticAggregation
+                encoder.semantic_aggregation = IntentSemanticAggregation(encoder.intent_distribution,
+                    data.edge_index_list, args.semantic_mode, args.semantic_rho)
+                print('[semantic-cache]', encoder.semantic_aggregation.diagnostics(), flush=True)
+            print(f'[idbr-cache] build_seconds={t()-cache_start:.2f}', flush=True)
+        if args.idbr_semantic_loss and epoch == args.idbr_warmup and getattr(encoder, 'idbr_semantic_targets', None) is None:
+            from idbr_semantic_loss import RelationSemanticTargets
+            sem_start=t()
+            encoder.idbr_semantic_intent=intent_generator(data.x.mean(0)).detach()
+            encoder.idbr_semantic_targets=RelationSemanticTargets.build_from_encoder(
+                encoder,intent_generator,data.x,data.edge_index_list,ones_list,data.relation_names,
+                clusters=args.idbr_clusters,pca_dim=args.idbr_pca_dim,
+                anchors=args.idbr_semantic_pairs,candidates=args.idbr_semantic_candidates,
+                temperature=args.idbr_semantic_temperature,seed=args.seed+271828,
+                reference_intent=encoder.idbr_semantic_intent)
+            print('[idbr-semantic-targets]',encoder.idbr_semantic_targets.metadata,
+                  'build_seconds=%.2f'%(t()-sem_start),flush=True)
+        if args.idbr_semantic_loss and (epoch == 1 or epoch % 10 == 0):
+            print('[idbr-semantic-loss]',idbr_sem_stats,flush=True)
+
         # 每轮保存最新检查点(覆盖旧的), 供中断后 --resume 续训
         if args.ckpt_interval > 0 and epoch % args.ckpt_interval == 0:
             _save_ckpt(ckpt_path, epoch, now - start)
@@ -2255,9 +2913,33 @@ if __name__ == '__main__':
         print(f'[ckpt] final checkpoint saved -> {ckpt_path}')
 
     train_time = t() - start            # 训练总耗时
+    if args.intent_training == 'attribute_geometry':
+        from intent_geometry import intent_geometry_diagnostics
+        print(f'[intent-geometry-final] {intent_geometry_diagnostics(intent_generator,data.x)}', flush=True)
+    if hasattr(intent_generator, 'diagnostics'):
+        print(f'[intent-final] {intent_generator.diagnostics(data.x)}', flush=True)
     eval_start = t()                    # 评估(测试)起点
+    if args.rank_adapter:
+        from ranking_feedback import run_ranking_stage, source_config as ranking_source_config
+        source_config = ranking_source_config(ckpt_path)
+        for key in ('dataset','meta_path','sparsify_topk','relation_fusion'):
+            if source_config.get(key) != getattr(args,key):
+                raise ValueError(f'Ranking source configuration mismatch: {key}')
+        if osp.abspath(source_config.get('perturbed_data') or '') != osp.abspath(args.perturbed_data or ''):
+            raise ValueError('Ranking source observed dataset differs')
+        stage_start = t()
+        run_ranking_stage(contrastive_model,intent_generator,data.x,data.edge_index_list,
+            ones_list,ckpt_path,args.query_file,args.rank_adapter_path,
+            steps=args.rank_adapter_steps,seed=args.seed,train_count=args.rank_train_queries,
+            val_count=args.rank_val_queries,load_only=args.rank_adapter_load)
+        encoder.set_feedback_query(None)
+        print(f'[rank-adapter timing] stage={t()-stage_start:.2f}s (included in evaluation wall time)')
 
     # ========== 评估 (节点分类台架) ==========
+    if args.idbr_fusion:
+        encoder.set_distribution_query(None)
+    if args.evidence_feedback:
+        encoder.set_feedback_query(None)  # Classification has no query condition.
     # 节点分类用 "平均意图" 编码一次 (非查询驱动任务)
     contrastive_model.eval()
     suspicious_identifier.eval()
@@ -2296,14 +2978,16 @@ if __name__ == '__main__':
             seed=args.seed
         )
 
-    micro_f1_mean, micro_f1_std, macro_f1_mean, macro_f1_std, acc_mean, acc_std = \
-        label_classification(emb, data, args.dataset, ratio=0.1)
-
-    formatted_result = (
-        f"micro_f1: {micro_f1_mean:.2f}±{micro_f1_std:.2f}, "
-        f"macro_f1: {macro_f1_mean:.2f}±{macro_f1_std:.2f}, "
-        f"acc: {acc_mean:.2f}±{acc_std:.2f}"
-    )
+    if args.skip_classification:
+        formatted_result = '[classification] skipped by request; no classification metrics computed'
+    else:
+        micro_f1_mean, micro_f1_std, macro_f1_mean, macro_f1_std, acc_mean, acc_std = \
+            label_classification(emb, data, args.dataset, ratio=0.1)
+        formatted_result = (
+            f"micro_f1: {micro_f1_mean:.2f}±{micro_f1_std:.2f}, "
+            f"macro_f1: {macro_f1_mean:.2f}±{macro_f1_std:.2f}, "
+            f"acc: {acc_mean:.2f}±{acc_std:.2f}"
+        )
     print(formatted_result)
 
     # ========== 评估 (社区搜索指标) ==========
@@ -2329,6 +3013,8 @@ if __name__ == '__main__':
               f"edges={cs_eval_edge_index.size(1)}")
 
     if intent_generator is not None and args.encoder == 'hii':
+        print(f'[search-boost] mode={args.suspicious_boost_mode} '
+              f'factor={args.suspicious_boost} disabled={args.no_suspicious_boost}')
         contrastive_model.eval()
         intent_generator.eval()
         # 多关系: 编码器吃 edge_index_list + ones_list; 单图扰动评估时吃扰动后的合并图
@@ -2346,17 +3032,35 @@ if __name__ == '__main__':
             topk=cs_topk,
             num_queries=args.cs_num_queries, seed=args.seed,
             node_boost=node_boost_eval, boost_factor=args.suspicious_boost,
+            suspicious_boost_mode=args.suspicious_boost_mode,
             queries=fixed_queries, edge_index=ei_arg,
             intent_proj_fn=contrastive_model.intent_proj,
             intent_rerank_alpha=args.intent_rerank_alpha,
             mask_info=mask_info
         )
+        refine_config = None
+        if args.search_refine or args.search_prototype:
+            refine_output = args.search_refine_output or (run_log_path + '.refinement.json')
+            os.makedirs(osp.dirname(refine_output) or '.', exist_ok=True)
+            refine_config = dict(weight=args.search_refine_weight, swaps=args.search_refine_swaps,
+                                 pool=args.search_refine_pool, min_gain=args.search_refine_min_gain,
+                                 output=refine_output, checkpoint=osp.abspath(ckpt_path),
+                                 query_file=qf, dataset=args.dataset, source=args.perturbed_data,
+                                 include_query=args.include_query_in_pred, seed=args.seed,
+                                 sparsify_topk=args.sparsify_topk)
+            refine_config.update(mode='prototype' if args.search_prototype else 'swap',
+                                 prototype_seeds=args.prototype_seeds, prototype_weight=args.prototype_weight)
         cs_greedy = community_search_greedy_dynamic(
             contrastive_model, intent_generator, data, ew_arg,
             w_list=cs_w_list,
+            search_refine=refine_config,
+            consistent_pruning=args.consistent_pruning,
+            predictions_output=(run_log_path + '.communities.json'
+                if args.intent_experiment or args.intent_variant != 'mlp' else None),
             num_queries=args.cs_num_queries, seed=args.seed,
             compute_structure=args.compute_structure_metrics,
             node_boost=node_boost_eval, boost_factor=args.suspicious_boost,
+            suspicious_boost_mode=args.suspicious_boost_mode,
             queries=fixed_queries, edge_index=ei_arg,
             intent_proj_fn=contrastive_model.intent_proj,
             intent_rerank_alpha=args.intent_rerank_alpha,
@@ -2437,7 +3141,8 @@ if __name__ == '__main__':
                                             suspicious_idx=susp_idx_eval_np,
                                             acs_seed_topk=args.acs_seed_topk,
                                             acs_rec_radius=args.acs_rec_radius,
-                                            acs_anomaly_boost=args.acs_anomaly_boost)
+                                            acs_anomaly_boost=args.acs_anomaly_boost,
+                                            mask_info=mask_info)
 
     # Actor-Critic 社区搜索评测 (启用时)
     cs_rl = None
@@ -2472,10 +3177,7 @@ if __name__ == '__main__':
                     f"Jaccard={metrics['jaccard']:.2f}")
             # 输出遮蔽恢复指标
             if mask_info is not None:
-                arr = metrics.get('arr', 0)
-                mdr = metrics.get('mdr', 0)
-                acs = metrics.get('acs', 0)
-                f.write(f" ARR={arr:.2f} MDR={mdr:.2f} ACS={acs:.2f}")
+                f.write(format_mask_metrics(metrics, mask_info))
             f.write('\n')
         for w, metrics in cs_greedy.items():
             line = (f"  CS-greedy@w={w}: P={metrics['precision']:.2f} "
@@ -2484,10 +3186,7 @@ if __name__ == '__main__':
                     f"Jaccard={metrics['jaccard']:.2f} "
                     f"size={metrics['avg_size']:.1f}")
             if mask_info is not None:
-                arr = metrics.get('arr', 0)
-                mdr = metrics.get('mdr', 0)
-                acs = metrics.get('acs', 0)
-                line += f" ARR={arr:.2f} MDR={mdr:.2f} ACS={acs:.2f}"
+                line += format_mask_metrics(metrics, mask_info)
             if metrics.get('density', 0) > 0:
                 line += (f" den={metrics['density']:.3f}"
                          f" cond={metrics['conductance']:.3f}"

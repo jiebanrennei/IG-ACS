@@ -4,12 +4,10 @@
 每条 meta-path (关系) 用一个独立的 HII-GNN 编码, 再用 ICRA 把 R 个关系视图
 融合成单一节点表示。
 
-与 CLUHCS 语义注意力的本质区别:
-- CLUHCS: 关系权重 = δ_φᵀ·tanh(W·z_r), δ_φ 是训练完即固定的全局向量,
-  所有查询、所有节点共享同一套 meta-path 偏好, 与查询意图无关。
-- ICRA: 关系权重 = softmax_r( q·(W_k·z_r + rel_emb_r) / √d ), 其中 q = W_q·intent。
-  权重是 (意图, 节点) 的函数 —— 不同查询意图激活不同 meta-path, 且逐节点自适应。
-  这天然与本项目的动态意图生成器衔接, 是 CLUHCS 结构上拿不到的能力。
+ICRA: 关系权重 = softmax_r( q·(W_k·z_r + rel_emb_r) / √d ), 其中 q = W_q·intent。
+权重是 (意图, 节点) 的函数。CLUHCS论文的语义权重也可随节点变化，
+不能从其打分参数固定推断所有节点权重相同；是否显式依赖外部搜索查询应另行比较。
+本模块用于MultiRelationEncoder；当前LearnedDualView入口未调用本模块。
 """
 
 import torch
@@ -51,7 +49,7 @@ class IntentConditionedRelationAttention(nn.Module):
         nn.init.zeros_(self.W_k.bias)
         nn.init.normal_(self.rel_emb, std=0.02)
 
-    def forward(self, zs, intent):
+    def forward(self, zs, intent, relation_bias=None):
         R = self.num_relations
         Z = torch.stack(zs, dim=0)                      # [R, N, H]
         N = Z.size(1)
@@ -66,6 +64,8 @@ class IntentConditionedRelationAttention(nn.Module):
         # 打分 + 对关系维 softmax
         scores = torch.einsum('hd,rnhd->rnh', q, K)     # [R, N, heads]
         scores = scores / (self.d_h ** 0.5)
+        if relation_bias is not None:
+            scores = scores + relation_bias.unsqueeze(-1)
         alpha = F.softmax(scores, dim=0)                # [R, N, heads]
 
         # 加权融合: 每头在 num_hidden/heads 分块上独立选关系组合
@@ -157,9 +157,32 @@ class MultiRelationEncoder(nn.Module):
 
     def __init__(self, in_channels, num_hidden, activation, intent_dim,
                  num_relations, num_layers=2, heads=4, icra_heads=4,
-                 icra_dim=128, drop_p=0.0, relation_fusion='icra'):
+                 icra_dim=128, drop_p=0.0, relation_fusion='icra',
+                 evidence_feedback=False, feedback_fraction=0.2, feedback_strength=0.2, path_provider=None,
+                 feedback_policy='legacy', feedback_min_support=.6, feedback_margin=.1):
         super().__init__()
         self.num_relations = num_relations
+        self.feedback_query = None
+        self.feedback_scale = 1.0
+        self.feedback = None
+        self.rank_adapter = None
+        self.intent_distribution = None
+        self.semantic_aggregation = None
+        self.semantic_scale = 0.0
+        self.idbr_semantic_targets = None
+        self.idbr_semantic_loss_scale = 0.0
+        self.distribution_query = None
+        self.distribution_scale = 0.0
+        self.distribution_support = 5.0
+        self.distribution_stats = {}
+        if evidence_feedback:
+            from evidence_feedback import QueryEvidenceFeedback
+            # Optional CPU-initialized module must not shift the backbone or
+            # downstream heads' RNG stream in same-seed ablations.
+            with torch.random.fork_rng(devices=[]):
+                self.feedback = QueryEvidenceFeedback(
+                    in_channels, num_hidden, intent_dim, feedback_fraction, feedback_strength, path_provider,
+                    policy=feedback_policy, min_support=feedback_min_support, margin=feedback_margin)
         self.encoders = nn.ModuleList([
             HierarchicalIntentInjectedGNN(
                 in_channels, num_hidden, activation, intent_dim,
@@ -178,14 +201,48 @@ class MultiRelationEncoder(nn.Module):
         else:
             raise ValueError(f"Unknown relation_fusion: {relation_fusion}")
 
-    def encode_per_relation(self, x, edge_index_list, edge_weight_list, intent):
-        """返回 (zs, fused, alpha)。zs 暴露给对抗模型做 per-relation 扰动。"""
+    def set_feedback_query(self, query):
+        self.feedback_query = query
+
+    def set_distribution_query(self, query):
+        self.distribution_query = None if query is None else int(query)
+
+    def encode_raw_relations(self, x, edge_index_list, edge_weight_list, intent):
+        """Raw HII embeddings for edge heads/candidate refresh; no semantic mixing."""
         zs = []
         for r in range(self.num_relations):
             ew = edge_weight_list[r] if edge_weight_list is not None else None
             zs.append(self.encoders[r](x, edge_index_list[r], ew, intent))
-        fused, alpha = self.fusion(zs, intent)
-        return zs, fused, alpha
+        return zs
+
+    def encode_per_relation(self, x, edge_index_list, edge_weight_list, intent):
+        """Return raw zs for compatibility, plus fusion of enhanced relations."""
+        raw_zs = self.encode_raw_relations(x, edge_index_list, edge_weight_list, intent)
+        zs = (self.semantic_aggregation.apply(raw_zs, self.semantic_scale)
+              if self.semantic_aggregation is not None else raw_zs)
+        if (self.intent_distribution is not None and self.distribution_query is not None
+                and self.distribution_scale != 0):
+            if self.relation_fusion != 'icra':
+                raise ValueError('IDBR relation bias requires ICRA')
+            bias = self.intent_distribution.query_bias(self.distribution_query,
+                zs[0].device, zs[0].dtype, self.distribution_support) * self.distribution_scale
+            fused, alpha = self.fusion(zs, intent, relation_bias=bias)
+            with torch.no_grad():
+                # Undo bias in probability space; no second encoder/fusion pass.
+                old_alpha = F.softmax(alpha.clamp_min(1e-30).log() - bias.unsqueeze(-1), dim=0)
+                self.distribution_stats = dict(query=self.distribution_query,
+                    scale=float(self.distribution_scale), bias_abs=float(bias.abs().mean()),
+                    bias_relation_spread=float((bias.max(0).values-bias.min(0).values).mean()),
+                    alpha_change=float((alpha-old_alpha).abs().mean()))
+        else:
+            fused, alpha = self.fusion(zs, intent)
+        if self.rank_adapter is not None and self.feedback_query is not None:
+            from ranking_feedback import observed_features
+            features = observed_features(x, zs, alpha, edge_index_list, self.feedback_query)
+            fused, alpha = self.rank_adapter(zs, alpha, features, self.feedback_query)
+        if self.feedback is not None:
+            fused = self.feedback(x, zs, fused, intent, self.feedback_query, self.feedback_scale)
+        return raw_zs, fused, alpha
 
     def forward(self, x, edge_index_list, edge_weight_list, intent):
         _, fused, _ = self.encode_per_relation(

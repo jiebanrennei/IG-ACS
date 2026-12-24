@@ -1,0 +1,26 @@
+pyt2)D:\binZhao\IG-ACS>python baseline/CLUHCS/run_raw.py --dataset ACM --attack all
+[input] ACM clean target nodes 4019 types [4019, 7167, 60] positive pairs 4334618 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_acm_clean_20261203_145004_726776
+PathSim positive pairs: 4334618 denominator repairs per path: [0, 0]
+
+[CLUHCS] P=51.49 R=65.69 F1=55.66 Jaccard=41.01 size=1627.3 ARR_union=N/A(valid=0/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_acm_clean_20261203_145004_726776
+[input] ACM random-mixed target nodes 4019 types [4019, 7167, 60] positive pairs 3948366 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_acm_random-mixed_20261203_145442_597113
+
+[CLUHCS] P=65.22 R=44.92 F1=49.81 Jaccard=39.40 size=741.1 ARR_union=45.30(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_acm_random-mixed_20261203_145442_597113
+[input] ACM degree-mixed target nodes 4019 types [4019, 7167, 60] positive pairs 3655224 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_acm_degree-mixed_20261203_145622_125704
+PathSim positive pairs: 3655224 denominator repairs per path: [0, 0]
+
+[CLUHCS] P=49.45 R=63.57 F1=53.26 Jaccard=38.34 size=1626.3 ARR_union=68.66(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_acm_degree-mixed_20261203_145622_125704
+[input] ACM metapath-dice target nodes 4019 types [4019, 7167, 60] positive pairs 3791174 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_acm_metapath-dice_20261203_150057_534054
+
+[CLUHCS] P=57.90 R=61.27 F1=58.31 Jaccard=44.90 size=1416.9 ARR_union=66.00(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_acm_metapath-dice_20261203_150057_534054
+
+(pyt2)D:\binZhao\IG-ACS>
+(pyt2)D:\binZhao\IG-ACS>

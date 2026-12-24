@@ -1,0 +1,29 @@
+(pyt2)D:\binZhao\IG-ACS>python baseline/CLUHCS/run_raw.py --dataset DBLP --attack all
+[input] DBLP clean target nodes 4057 types [4057, 14328, 7723, 20] positive pairs 3128442 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_dblp_clean_20261203_150629_414556
+PathSim positive pairs: 3128442 denominator repairs per path: [0, 0, 0]
+
+[CLUHCS] P=55.71 R=94.30 F1=68.96 Jaccard=54.85 size=1775.2 ARR_union=N/A(valid=0/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_dblp_clean_20261203_150629_414556
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[input] DBLP random-mixed target nodes 4057 types [4057, 14328, 7723, 20] positive pairs 3346940 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_dblp_random-mixed_20261203_151132_624270
+
+[CLUHCS] P=60.47 R=89.69 F1=70.91 Jaccard=58.10 size=1567.3 ARR_union=89.69(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_dblp_random-mixed_20261203_151132_624270
+[input] DBLP degree-mixed target nodes 4057 types [4057, 14328, 7723, 20] positive pairs 3334520 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_dblp_degree-mixed_20261203_151638_326421
+PathSim positive pairs: 3334520 denominator repairs per path: [1, 1, 1]
+
+[CLUHCS] P=49.04 R=88.04 F1=61.65 Jaccard=46.94 size=1899.5 ARR_union=88.04(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_dblp_degree-mixed_20261203_151638_326421
+[input] DBLP metapath-dice target nodes 4057 types [4057, 14328, 7723, 20] positive pairs 3448060 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_dblp_metapath-dice_20261203_152155_733972
+PathSim positive pairs: 3448060 denominator repairs per path: [82, 82, 82]
+
+[CLUHCS] P=50.98 R=84.59 F1=62.26 Jaccard=47.85 size=1748.5 ARR_union=84.59(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_dblp_metapath-dice_20261203_152155_733972
+
+(pyt2)D:\binZhao\IG-ACS>
+(pyt2)D:\binZhao\IG-ACS>

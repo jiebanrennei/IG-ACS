@@ -10,6 +10,62 @@ from torch import nn
 from torch.optim import Adam
 from tqdm import tqdm
 from sklearn.metrics import f1_score
+from evaluation_runtime import validate_search_inputs
+
+
+def _deleted_endpoint_arr(pred, truth, mask_info):
+    """Recall of deleted-edge endpoints within the true community (0..1).
+
+    Matches the masked EDA baseline: duplicate edges/endpoints count once;
+    added edges and S_plus do not define the recovery target.
+    """
+    deleted = mask_info.get('edges_deleted', [])
+    endpoints = {int(node) for edge in deleted for node in edge}
+    target = set(truth) & endpoints
+    if not target:
+        return None if _raw_mixed_metrics(mask_info) else 0.0
+    return len(set(pred) & target) / len(target)
+
+
+def _raw_mixed_metrics(mask_info):
+    return bool(mask_info and (mask_info.get('mask_name') == 'raw_multi_mixed_del05_add05'
+                              or mask_info.get('metric_protocol') == 'raw_union_v1'))
+
+
+def _append_mask_metrics(accum, arr, f1, mask_info):
+    if arr is not None:
+        accum['ARR'].append(arr)
+    if not _raw_mixed_metrics(mask_info):
+        accum['MDR'].append(0.0)
+        accum['ACS'].append(.4*f1 + .4*arr)
+
+
+def _finish_mask_metrics(result, accum, mask_info):
+    if _raw_mixed_metrics(mask_info):
+        result.pop('mdr', None)
+        result.pop('acs', None)
+        result['arr'] = float(np.mean(accum['ARR']))*100 if accum['ARR'] else None
+        result['arr_valid_queries'] = len(accum['ARR'])
+        result['evaluated_queries'] = len(accum['F'])
+        result['arr_scope'] = 'recall of true members incident to deleted union edges'
+
+
+def format_mask_metrics(result, mask_info):
+    if mask_info is None:
+        return ''
+    if _raw_mixed_metrics(mask_info):
+        value = result.get('arr')
+        text = 'N/A' if value is None else '%.2f' % value
+        return ' ARR_union=%s(valid=%d/%d)' % (text, result['arr_valid_queries'], result['evaluated_queries'])
+    return ' ARR=%.2f ACS=%.2f' % (result.get('arr',0.),result.get('acs',0.))
+
+
+def _set_feedback_query(encoder_fn, query):
+    encoder = getattr(encoder_fn, 'encoder', encoder_fn)
+    if hasattr(encoder, 'set_distribution_query'):
+        encoder.set_distribution_query(int(query))
+    if hasattr(encoder, 'set_feedback_query'):
+        encoder.set_feedback_query(int(query))
 
 
 class AdversarialCommunityGenerator(object):
@@ -279,6 +335,47 @@ def _boost_multiplier(node_boost, boost_factor, N):
     rng = nb.max() - nb.min()
     nb = (nb - nb.min()) / (rng + 1e-8)
     return 1.0 + (boost_factor - 1.0) * nb
+
+
+def _apply_query_boost(scores, multiplier, query, mode='legacy'):
+    """Optional query-relative gate; uses scores only, never labels/mask truth.
+
+    The upper half of positive similarities may receive a boost. The query
+    score is the anchor, bounding the bonus by remaining similarity headroom.
+    This is a ranking heuristic, not a calibrated membership probability.
+    """
+    if mode not in ('legacy', 'query_gate'):
+        raise ValueError('Unknown suspicious boost mode: ' + str(mode))
+    if multiplier is None:
+        return scores
+    if mode == 'legacy':
+        return scores * multiplier
+    s = np.asarray(scores, dtype=np.float64)
+    m = np.asarray(multiplier, dtype=np.float64)
+    if s.ndim != 1 or m.shape != s.shape:
+        raise ValueError('Query scores and boost multipliers must be aligned vectors')
+    if not np.isfinite(s).all() or not np.isfinite(m).all():
+        raise ValueError('Query scores and boost multipliers must be finite')
+    if np.any(m < 1.):
+        raise ValueError('query_gate requires suspicious_boost >= 1')
+    q = int(query)
+    if not 0 <= q < len(s):
+        raise ValueError('Query index out of range')
+    if len(s) < 2:
+        return s.copy()
+    background = np.delete(s, q)
+    floor = max(0., float(np.median(background)))
+    anchor = float(s[q])
+    if anchor <= floor + 1e-8:
+        return s.copy()
+    gate = np.clip((s - floor) / (anchor - floor), 0., 1.)
+    headroom = np.maximum(anchor - s, 0.)
+    bonus = np.maximum(s, 0.) * (m - 1.) * gate
+    # Smooth bound avoids making many candidates tie exactly with the query.
+    bonus = headroom * bonus / (headroom + bonus + 1e-12)
+    out = s + bonus
+    out[q] = s[q]
+    return out
 
 
 def _prepare_node_prior(node_prior, N):
@@ -655,11 +752,34 @@ def _recall_expand_community(q, comm, sims_q, adj, max_add=0, pool_size=0,
     return comm
 
 
+def _search_objective(score_sum, size, avg, w, balance_alpha=0.,
+                      size_penalty=0., prior_sum=0., anomaly_alpha=0.):
+    """Shared scalar/vector objective for trace selection and pruning."""
+    return ((score_sum - size * avg) / (size ** w)
+            + max(0., float(balance_alpha)) * (score_sum / size)
+            - size_penalty * size + anomaly_alpha * (prior_sum / size))
+
+
+def _query_connected(nodes, adj, query):
+    """Connectivity includes the anchor even when evaluation excludes it."""
+    if query not in nodes:
+        return False
+    seen, stack = {query}, [query]
+    while stack:
+        new = (adj[stack.pop()] & nodes) - seen
+        seen.update(new)
+        stack.extend(new)
+        if len(seen) == len(nodes):
+            return True
+    return len(seen) == len(nodes)
+
+
 def _prune_community_edges(q, comm, sims_q, adj, avg, w,
                            max_remove=2, prune_pool_size=32,
                            min_size=1, min_gain_tol=0.0,
                            size_penalty=0.0, node_prior=None,
-                           anomaly_alpha=0.0, max_size=0):
+                           anomaly_alpha=0.0, max_size=0,
+                           balance_alpha=0.0, preserve_connected=False):
     """轻量后处理: 只删掉最边缘、最不划算的少量节点。"""
     comm = set(int(v) for v in comm)
     q = int(q)
@@ -677,6 +797,8 @@ def _prune_community_edges(q, comm, sims_q, adj, avg, w,
         min_size = min(min_size, max_size)
     if max_remove <= 0 or len(comm) <= min_size:
         return comm
+    if preserve_connected and not _query_connected(comm, adj, q):
+        raise ValueError('Connected pruning requires a connected community containing the query')
 
     for _ in range(max_remove):
         if len(comm) <= min_size:
@@ -688,6 +810,9 @@ def _prune_community_edges(q, comm, sims_q, adj, avg, w,
         if node_prior is not None and anomaly_alpha > 0:
             base_prior_sum = float(sum(float(node_prior[v]) for v in comm))
         base_score = base_density + anomaly_alpha * (base_prior_sum / base_n if base_n > 0 else 0.0) - size_penalty * base_n
+        if preserve_connected:
+            base_score = _search_objective(base_sum, base_n, avg, w,
+                balance_alpha, size_penalty, base_prior_sum, anomaly_alpha)
         force_shrink = max_size > 0 and len(comm) > max_size
 
         cand_nodes = [v for v in comm if v != q]
@@ -707,6 +832,7 @@ def _prune_community_edges(q, comm, sims_q, adj, avg, w,
         best_score = base_score
         forced_node = None
         forced_score = -np.inf
+        ranked_removals = []
         for v in cand_nodes:
             new_n = base_n - 1
             if new_n < min_size:
@@ -715,6 +841,12 @@ def _prune_community_edges(q, comm, sims_q, adj, avg, w,
             new_density = (new_sum - new_n * float(avg)) / (new_n ** float(w))
             new_prior = base_prior_sum - float(node_prior[v]) if node_prior is not None and anomaly_alpha > 0 else 0.0
             new_score = new_density + anomaly_alpha * (new_prior / new_n if new_n > 0 else 0.0) - size_penalty * new_n
+            if preserve_connected:
+                new_score = _search_objective(new_sum, new_n, avg, w,
+                    balance_alpha, size_penalty, new_prior, anomaly_alpha)
+                if new_score > base_score + min_gain_tol:
+                    ranked_removals.append((float(new_score), int(v)))
+                continue
             if new_score > best_score + min_gain_tol:
                 best_score = new_score
                 best_node = v
@@ -722,6 +854,15 @@ def _prune_community_edges(q, comm, sims_q, adj, avg, w,
                 forced_score = new_score
                 forced_node = v
 
+        if preserve_connected:
+            # Check only improving candidates, best first; stop at first valid
+            # removal. Avoid a full graph traversal for every pool member.
+            for _, v in sorted(ranked_removals, key=lambda item: (-item[0], item[1])):
+                if _query_connected(comm - {v}, adj, q):
+                    best_node = v
+                    break
+            if best_node is None:
+                break
         if best_node is None:
             if not force_shrink or forced_node is None:
                 break
@@ -911,9 +1052,8 @@ def _greedy_expand_trace(q, sims_q, adj, max_iter,
         if not use_early_stop or len(cum_sims) < early_stop_min_size:
             return False
         size = float(len(cum_sims))
-        density = (cum_sims[-1] - size * float(early_stop_avg)) / (size ** float(early_stop_w))
-        support = float(cum_sims[-1]) / size
-        score = density + balance_alpha * support - size_penalty * size
+        score = _search_objective(float(cum_sims[-1]), size,
+            float(early_stop_avg), float(early_stop_w), balance_alpha, size_penalty)
         if early_best_score is None or score > early_best_score:
             early_best_score = score
             early_bad_steps = 0
@@ -1061,9 +1201,7 @@ def _best_community_for_w(node_order, cum_sims, avg, w,
                           max_size=0):
     """在一条扩展轨迹上, 对给定 w 找密度峰值, 返回对应社区 set。"""
     sizes = np.arange(1, len(cum_sims) + 1, dtype=np.float64)
-    densities = (cum_sims - sizes * avg) / (sizes ** w)
-    support = cum_sims / sizes
-    scores = densities + max(0.0, float(balance_alpha)) * support - size_penalty * sizes
+    scores = _search_objective(cum_sims, sizes, avg, w, balance_alpha, size_penalty)
     if node_prior is not None and anomaly_alpha > 0:
         prior = np.asarray(node_prior, dtype=np.float64).reshape(-1)
         prior = prior[np.asarray(node_order, dtype=np.int64)]
@@ -1100,6 +1238,30 @@ def _best_community_for_w(node_order, cum_sims, avg, w,
     return set(node_order[:best_idx + 1])
 
 
+def select_and_prune_community(q, trace, sims_q, adj, avg, w, *,
+                               patience=0, min_gain_tol=0., select_mode='first_drop',
+                               min_size=1, size_penalty=0., balance_alpha=0.,
+                               node_prior=None, anomaly_alpha=0., max_size=0,
+                               consistent_pruning=False):
+    """Shared final selection for static, dynamic and frozen baseline search.
+
+    Legacy pruning intentionally omits the balance term and connectivity check.
+    Keep this distinction explicit so refactoring cannot change old results.
+    """
+    node_order, cum_sims = trace
+    comm = _best_community_for_w(
+        node_order, cum_sims, avg, w, patience=patience,
+        min_gain_tol=min_gain_tol, select_mode=select_mode, min_size=min_size,
+        size_penalty=size_penalty, balance_alpha=balance_alpha,
+        node_prior=node_prior, anomaly_alpha=anomaly_alpha, max_size=max_size)
+    return _prune_community_edges(
+        q, comm, sims_q, adj, avg, w, max_remove=5, prune_pool_size=64,
+        min_size=min_size, min_gain_tol=min_gain_tol, size_penalty=size_penalty,
+        node_prior=node_prior, anomaly_alpha=anomaly_alpha, max_size=max_size,
+        balance_alpha=balance_alpha if consistent_pruning else 0.,
+        preserve_connected=consistent_pruning)
+
+
 def community_search_greedy(embeddings, data, w_list=(0.0, 0.1, 0.2, 0.3, 0.5),
                             num_queries=None, seed=0, max_iter=10000,
                             compute_structure=False,
@@ -1130,7 +1292,8 @@ def community_search_greedy(embeddings, data, w_list=(0.0, 0.1, 0.2, 0.3, 0.5),
                             suspicious_idx=None,
                             acs_seed_topk=0,
                             acs_rec_radius=0,
-                            acs_anomaly_boost=0.0):
+                            acs_anomaly_boost=0.0,
+                            mask_info=None):
     """
     贪心 + 密度自适应的社区搜索评估。
 
@@ -1246,25 +1409,14 @@ def community_search_greedy(embeddings, data, w_list=(0.0, 0.1, 0.2, 0.3, 0.5),
                 int(q), acs_susp_arr, prior, adj, sims_q)
 
         for w in w_list:
-            node_order, cum_sims = shared_trace
-            comm = _best_community_for_w(
-                node_order, cum_sims, density_avg, w,
+            comm = select_and_prune_community(
+                q, shared_trace, sims_q, adj, density_avg, w,
                 patience=greedy_patience,
                 min_gain_tol=greedy_min_gain_tol,
                 select_mode=greedy_select_mode,
                 min_size=effective_min_size,
                 size_penalty=greedy_size_penalty,
                 balance_alpha=balance_alpha,
-                node_prior=prior,
-                anomaly_alpha=anomaly_alpha,
-                max_size=max_size)
-            comm = _prune_community_edges(
-                q, comm, sims_q, adj, density_avg, w,
-                max_remove=5,
-                prune_pool_size=64,
-                min_size=effective_min_size,
-                min_gain_tol=greedy_min_gain_tol,
-                size_penalty=greedy_size_penalty,
                 node_prior=prior,
                 anomaly_alpha=anomaly_alpha,
                 max_size=max_size)
@@ -1313,20 +1465,8 @@ def community_search_greedy(embeddings, data, w_list=(0.0, 0.1, 0.2, 0.3, 0.5),
 
             # 遮蔽恢复指标 (ARR, MDR, ACS)
             if mask_info is not None:
-                s_plus_set = mask_info.get('S_plus_set', set())
-                if len(s_plus_set) > 0:
-                    hidden_in_truth = truth & s_plus_set
-                    if len(hidden_in_truth) > 0:
-                        recovered = pred & hidden_in_truth
-                        arr = len(recovered) / len(hidden_in_truth)
-                    else:
-                        arr = 0.0
-                else:
-                    arr = 0.0
-                a['ARR'].append(arr)
-                a['MDR'].append(0.0)
-                acs = 0.4 * f + 0.4 * arr
-                a['ACS'].append(acs)
+                arr = _deleted_endpoint_arr(pred, truth, mask_info)
+                _append_mask_metrics(a, arr, f, mask_info)
 
             if compute_structure:
                 den, con, dia = _structure_metrics(comm, adj, total_vol)
@@ -1360,18 +1500,22 @@ def community_search_greedy(embeddings, data, w_list=(0.0, 0.1, 0.2, 0.3, 0.5),
                      f" cond={results[w]['conductance']:.3f}"
                      f" diam={results[w]['diameter']:.2f}")
         cap_str = f" cap={results[w]['cap']:.1f}" if results[w]['cap'] > 0 else ""
+        _finish_mask_metrics(results[w], a, mask_info)
         adv_extra = ''
         if a['AP']:
             adv_extra = (f" AdvP={results[w]['adv_precision']:.2f}"
                          f" AdvR={results[w]['adv_recall']:.2f}"
                          f" AdvF={results[w]['adv_f1']:.2f}"
                          f" AdvEn={results[w]['adv_enrichment']:.2f}")
+        mask_extra = ''
+        if mask_info is not None:
+            mask_extra = format_mask_metrics(results[w], mask_info)
         print(f'[CS-greedy] w={w:<4} '
               f"P={results[w]['precision']:.2f} "
               f"R={results[w]['recall']:.2f} "
               f"F1={results[w]['f1']:.2f} "
               f"Jaccard={results[w]['jaccard']:.2f} "
-              f"size={results[w]['avg_size']:.1f}{cap_str}{extra}{adv_extra}")
+              f"size={results[w]['avg_size']:.1f}{cap_str}{extra}{adv_extra}{mask_extra}")
     return results
 
 
@@ -1586,7 +1730,7 @@ def community_search_dynamic(encoder_fn, intent_generator, data, edge_weight,
                               node_boost=None, boost_factor=1.5, queries=None,
                               edge_index=None,
                               intent_proj_fn=None, intent_rerank_alpha=0.0,
-                              mask_info=None):
+                              mask_info=None, suspicious_boost_mode='legacy'):
     """
     动态意图社区搜索: 每个查询节点根据自己的特征生成意图,
     用该意图重新编码全图, 再按余弦相似度排序。
@@ -1604,6 +1748,8 @@ def community_search_dynamic(encoder_fn, intent_generator, data, edge_weight,
         rng_np = np.random.default_rng(seed)
         queries = rng_np.choice(N, size=num_queries, replace=False)
 
+    queries = validate_search_inputs(data.x,
+        data.edge_index if edge_index is None else edge_index, edge_weight, queries)
     label_sets = {}
     for label in np.unique(y):
         label_sets[label] = set(np.where(y == label)[0].tolist())
@@ -1622,6 +1768,7 @@ def community_search_dynamic(encoder_fn, intent_generator, data, edge_weight,
             continue
 
         with torch.no_grad():
+            _set_feedback_query(encoder_fn, q)
             intent = intent_generator(data.x[q])
             ei = data.edge_index if edge_index is None else edge_index
             emb = encoder_fn(data.x, ei, edge_weight, intent)
@@ -1633,8 +1780,7 @@ def community_search_dynamic(encoder_fn, intent_generator, data, edge_weight,
                 intent_align = (z_proj @ iq_norm.t()).squeeze(-1).cpu().numpy()
                 sims_q = sims_q + intent_rerank_alpha * intent_align
 
-        if mult is not None:
-            sims_q = sims_q * mult
+        sims_q = _apply_query_boost(sims_q, mult, q, suspicious_boost_mode)
 
         order = np.argsort(-sims_q)
         order = order[order != q]
@@ -1662,28 +1808,8 @@ def community_search_dynamic(encoder_fn, intent_generator, data, edge_weight,
 
             # 遮蔽恢复指标 (ARR, MDR, ACS)
             if mask_info is not None:
-                s_plus_set = mask_info.get('S_plus_set', set())
-                edges_deleted = mask_info.get('edges_deleted', [])
-                edges_added = mask_info.get('edges_added', [])
-
-                # ARR: 被隐藏的边缘节点中被找回的比例
-                if len(s_plus_set) > 0:
-                    hidden_in_truth = truth & s_plus_set
-                    if len(hidden_in_truth) > 0:
-                        recovered = pred & hidden_in_truth
-                        arr = len(recovered) / len(hidden_in_truth)
-                    else:
-                        arr = 0.0
-                else:
-                    arr = 0.0
-                per_k[k]['ARR'].append(arr)
-
-                # MDR: 暂时设为 0，需要边级预测才能计算
-                per_k[k]['MDR'].append(0.0)
-
-                # ACS: 综合得分
-                acs = 0.4 * f + 0.4 * arr + 0.2 * 0.0  # intent_align 暂时为 0
-                per_k[k]['ACS'].append(acs)
+                arr = _deleted_endpoint_arr(pred, truth, mask_info)
+                _append_mask_metrics(per_k[k], arr, f, mask_info)
 
     results = {}
     for k in topk:
@@ -1703,6 +1829,7 @@ def community_search_dynamic(encoder_fn, intent_generator, data, edge_weight,
             'mdr': float(np.mean(a['MDR'])) * 100 if a['MDR'] else 0.0,
             'acs': float(np.mean(a['ACS'])) * 100 if a['ACS'] else 0.0,
         }
+        _finish_mask_metrics(results[k], a, mask_info)
         adv_extra = ''
         if a['AP']:
             adv_extra = (f" AdvP={results[k]['adv_precision']:.2f}"
@@ -1711,8 +1838,7 @@ def community_search_dynamic(encoder_fn, intent_generator, data, edge_weight,
                          f" AdvEn={results[k]['adv_enrichment']:.2f}")
         mask_extra = ''
         if mask_info is not None:
-            mask_extra = (f" ARR={results[k]['arr']:.2f}"
-                          f" ACS={results[k]['acs']:.2f}")
+            mask_extra = format_mask_metrics(results[k], mask_info)
         print(f'[CS-dyn] k={k_label:<7s} '
               f"P={results[k]['precision']:.2f} "
               f"R={results[k]['recall']:.2f} "
@@ -1755,11 +1881,27 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
                                      acs_seed_topk=0,
                                      acs_rec_radius=0,
                                      acs_anomaly_boost=0.0,
-                                     mask_info=None):
+                                     mask_info=None, search_refine=None,
+                                     suspicious_boost_mode='legacy',
+                                     consistent_pruning=False, predictions_output=None):
     """
     动态意图 + 贪心扩展社区搜索。
     每个查询节点生成意图→重新编码→贪心扩展。
     """
+    prediction_records = [] if predictions_output else None
+    if predictions_output and os.path.exists(predictions_output):
+        raise FileExistsError(predictions_output)
+    if consistent_pruning:
+        if (search_refine is not None or recall_expand_size > 0 or acs_seed_topk > 0
+                or greedy_max_size > 0 or greedy_adaptive_cap_alpha > 0
+                or anomaly_alpha > 0 or greedy_init_seed_size != 1):
+            raise ValueError('Consistent pruning requires single-query seed, no caps, anomaly objective or extra search stages')
+        print('[search-prune] consistent objective; query-connected; max_remove=5; pool=64')
+    refinement_records = []
+    if search_refine is not None:
+        from search_refinement import evidence_scores, refine_community, search_metrics
+        deleted_endpoints = {int(v) for e in (mask_info or {}).get('edges_deleted', []) for v in e}
+        refinement_metrics = {w: [] for w in w_list}
     y = data.y.detach().cpu().numpy()
     N = data.x.size(0)
 
@@ -1771,6 +1913,8 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
         rng_np = np.random.default_rng(seed)
         queries = rng_np.choice(N, size=num_queries, replace=False)
 
+    queries = validate_search_inputs(data.x,
+        data.edge_index if edge_index is None else edge_index, edge_weight, queries)
     adj = _build_adj_list(_cs_edge_index(data), N)
     total_vol = sum(len(a) for a in adj) if compute_structure else 0
 
@@ -1807,9 +1951,16 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
             continue
 
         with torch.no_grad():
+            _set_feedback_query(encoder_fn, q)
             intent = intent_generator(data.x[q])
             ei = data.edge_index if edge_index is None else edge_index
-            emb = encoder_fn(data.x, ei, edge_weight, intent)
+            if search_refine is not None:
+                zs, emb, _ = encoder_fn.encoder.encode_per_relation(data.x, ei, edge_weight, intent)
+                relation_scores = [(F.normalize(z, dim=-1) @ F.normalize(z[q], dim=0)).cpu().numpy() for z in zs]
+                xn = F.normalize(data.x, dim=-1)
+                attribute_scores = (xn @ xn[q]).cpu().numpy()
+            else:
+                emb = encoder_fn(data.x, ei, edge_weight, intent)
             emb_norm = F.normalize(emb, dim=-1)
             sims_q = (emb_norm[q] @ emb_norm.t()).cpu().numpy()
             if intent_rerank_alpha > 0 and intent_proj_fn is not None:
@@ -1818,9 +1969,16 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
                 intent_align = (z_proj @ iq_norm.t()).squeeze(-1).cpu().numpy()
                 sims_q = sims_q + intent_rerank_alpha * intent_align
 
-        if mult is not None:
-            sims_q = sims_q * mult
+        sims_q = _apply_query_boost(sims_q, mult, q, suspicious_boost_mode)
 
+        if search_refine is not None:
+            refine_scores = evidence_scores(sims_q, attribute_scores, relation_scores, search_refine['weight'])
+            if search_refine.get('mode') == 'prototype':
+                from prototype_search import prototype_scores, connected_order
+                proto_scores, proto_seeds = prototype_scores(
+                    int(q), sims_q, emb, data.x, adj[int(q)],
+                    seeds=search_refine['prototype_seeds'], weight=search_refine['prototype_weight'])
+                proto_order = connected_order(int(q), proto_scores, adj, N)
         avg = float(sims_q.mean())
         density_avg = avg
         max_size = _adaptive_greedy_max_size(
@@ -1873,9 +2031,8 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
                 int(q), acs_susp_arr, prior, adj, sims_q)
 
         for w in w_list:
-            node_order, cum_sims = shared_trace
-            comm = _best_community_for_w(
-                node_order, cum_sims, density_avg, w,
+            comm = select_and_prune_community(
+                q, shared_trace, sims_q, adj, density_avg, w,
                 patience=greedy_patience,
                 min_gain_tol=greedy_min_gain_tol,
                 select_mode=greedy_select_mode,
@@ -1884,17 +2041,7 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
                 balance_alpha=balance_alpha,
                 node_prior=prior,
                 anomaly_alpha=anomaly_alpha,
-                max_size=max_size)
-            comm = _prune_community_edges(
-                q, comm, sims_q, adj, density_avg, w,
-                max_remove=5,
-                prune_pool_size=64,
-                min_size=effective_min_size,
-                min_gain_tol=greedy_min_gain_tol,
-                size_penalty=greedy_size_penalty,
-                node_prior=prior,
-                anomaly_alpha=anomaly_alpha,
-                max_size=max_size)
+                max_size=max_size, consistent_pruning=consistent_pruning)
             if recall_expand_size > 0:
                 comm = _recall_expand_community(
                     q, comm, sims_q, adj,
@@ -1919,12 +2066,40 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
             if not include_query_in_pred:
                 pred.discard(int(q))
 
+            if prediction_records is not None:
+                prediction_records.append(dict(query=int(q), w=float(w),
+                                               nodes=sorted(map(int, pred))))
+            if search_refine is not None:
+                if search_refine.get('mode') == 'prototype':
+                    # Original prediction size, never label/oracle size.
+                    refined = set(proto_order[:len(comm)])
+                    info = dict(status='ok', mode='prototype', seeds=proto_seeds,
+                                replaced=len(set(comm)-refined))
+                    if len(refined) != len(comm):
+                        refined = set(comm)
+                        info['status'] = 'skipped_component_size'
+                else:
+                    refined, info = refine_community(int(q), comm, adj, refine_scores,
+                        swaps=search_refine['swaps'], pool=search_refine['pool'], min_gain=search_refine['min_gain'])
+                refined_pred = set(refined)
+                if not include_query_in_pred:
+                    refined_pred.discard(int(q))
+                before = search_metrics(pred, truth, deleted_endpoints)
+                after = search_metrics(refined_pred, truth, deleted_endpoints)
+                refinement_metrics[w].append(after)
+                refinement_records.append(dict(query=int(q), w=float(w), before=before, after=after,
+                    original=sorted(pred), refined=sorted(refined_pred), **info))
+
             inter = len(pred & truth)
             union = len(pred | truth)
             p = inter / len(pred) if len(pred) > 0 else 0.0
             r = inter / len(truth)
             f = 2 * p * r / (p + r) if (p + r) > 0 else 0.0
             j = inter / union if union > 0 else 0.0
+            if prediction_records is not None:
+                prediction_records[-1]['metrics'] = dict(
+                    precision=p, recall=r, f1=f, jaccard=j,
+                    prediction_size=len(pred), search_size=len(comm))
 
             a = accum[w]
             a['P'].append(p); a['R'].append(r); a['F'].append(f); a['J'].append(j)
@@ -1940,20 +2115,12 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
 
             # 遮蔽恢复指标 (ARR, MDR, ACS)
             if mask_info is not None:
-                s_plus_set = mask_info.get('S_plus_set', set())
-                if len(s_plus_set) > 0:
-                    hidden_in_truth = truth & s_plus_set
-                    if len(hidden_in_truth) > 0:
-                        recovered = pred & hidden_in_truth
-                        arr = len(recovered) / len(hidden_in_truth)
-                    else:
-                        arr = 0.0
-                else:
-                    arr = 0.0
-                a['ARR'].append(arr)
-                a['MDR'].append(0.0)
-                acs = 0.4 * f + 0.4 * arr
-                a['ACS'].append(acs)
+                arr = _deleted_endpoint_arr(pred, truth, mask_info)
+                _append_mask_metrics(a, arr, f, mask_info)
+                if prediction_records is not None:
+                    prediction_records[-1]['metrics']['arr'] = arr
+                    if not _raw_mixed_metrics(mask_info):
+                        prediction_records[-1]['metrics']['acs'] = .4*f + .4*arr
 
             if compute_structure:
                 den, con, dia = _structure_metrics(comm, adj, total_vol)
@@ -1987,6 +2154,7 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
                      f" cond={results[w]['conductance']:.3f}"
                      f" diam={results[w]['diameter']:.2f}")
         cap_str = f" cap={results[w]['cap']:.1f}" if results[w]['cap'] > 0 else ""
+        _finish_mask_metrics(results[w], a, mask_info)
         adv_extra = ''
         if a['AP']:
             adv_extra = (f" AdvP={results[w]['adv_precision']:.2f}"
@@ -1995,13 +2163,32 @@ def community_search_greedy_dynamic(encoder_fn, intent_generator, data, edge_wei
                          f" AdvEn={results[w]['adv_enrichment']:.2f}")
         mask_extra = ''
         if mask_info is not None:
-            mask_extra = (f" ARR={results[w]['arr']:.2f}"
-                          f" ACS={results[w]['acs']:.2f}")
+            mask_extra = format_mask_metrics(results[w], mask_info)
         print(f'[CS-greedy-dyn] w={w:<4} '
               f"P={results[w]['precision']:.2f} "
               f"R={results[w]['recall']:.2f} "
               f"F1={results[w]['f1']:.2f} "
               f"Jaccard={results[w]['jaccard']:.2f} "
               f"size={results[w]['avg_size']:.1f}{cap_str}{extra}{adv_extra}{mask_extra}")
+    if predictions_output:
+        import json
+        with open(predictions_output, 'x', encoding='utf-8') as stream:
+            json.dump(dict(include_query=include_query_in_pred,
+                           per_query_metric_scale='fraction', summary_metric_scale='percent', results=results,
+                           predictions=prediction_records), stream, ensure_ascii=False)
+        print('[search-predictions]', predictions_output)
+    if search_refine is not None:
+        import json
+        summary = {}
+        for w, rows in refinement_metrics.items():
+            metrics = {key: float(np.mean([r[key] for r in rows])) if rows else 0.
+                       for key in ('precision','recall','f1','jaccard','arr')}
+            summary[str(w)] = metrics
+            tag = 'CS-prototype' if search_refine.get('mode') == 'prototype' else 'CS-refined'
+            print(f'[{tag}] w=', w, metrics)
+        with open(search_refine['output'], 'x', encoding='utf-8') as stream:
+            json.dump(dict(config=search_refine, summary=summary, queries=refinement_records),
+                      stream, ensure_ascii=False, indent=2)
+        print('[search-refine] paired results:', search_refine['output'])
     return results
 

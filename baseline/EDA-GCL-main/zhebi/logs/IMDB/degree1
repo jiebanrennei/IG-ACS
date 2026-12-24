@@ -1,0 +1,27 @@
+(pyt2)D:\binZhao\IG-ACS>python baseline/EDA-GCL-main/run_raw.py --dataset IMDB --attack all
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[input] IMDB clean nodes 4500 full edges 79614 training edges 79614
+[run] D:\binZhao\IG-ACS\runs\edagcl_imdb_clean_20261203_143656_417091
+
+[EDA-GCL CS] P=45.67 R=27.39 F1=34.24 Jaccard=21.22 size=900.0 ARR_union=N/A(valid=0/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_imdb_clean_20261203_143656_417091
+[input] IMDB random-mixed nodes 4500 full edges 74531 training edges 74531
+[run] D:\binZhao\IG-ACS\runs\edagcl_imdb_random-mixed_20261203_143804_434882
+
+[EDA-GCL CS] P=48.10 R=28.85 F1=36.06 Jaccard=22.75 size=900.0 ARR_union=31.69(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_imdb_random-mixed_20261203_143804_434882
+[input] IMDB degree-mixed nodes 4500 full edges 65745 training edges 65745
+[run] D:\binZhao\IG-ACS\runs\edagcl_imdb_degree-mixed_20261203_143909_416777
+
+[EDA-GCL CS] P=46.44 R=27.85 F1=34.82 Jaccard=21.58 size=900.0 ARR_union=30.83(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_imdb_degree-mixed_20261203_143909_416777
+[input] IMDB metapath-dice nodes 4500 full edges 76654 training edges 76654
+[run] D:\binZhao\IG-ACS\runs\edagcl_imdb_metapath-dice_20261203_144010_620241
+
+[EDA-GCL CS] P=43.46 R=26.06 F1=32.59 Jaccard=19.88 size=900.0 ARR_union=28.46(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_imdb_metapath-dice_20261203_144010_620241
+
+(pyt2)D:\binZhao\IG-ACS>
+(pyt2)D:\binZhao\IG-ACS>
+(pyt2)D:\binZhao\IG-ACS>

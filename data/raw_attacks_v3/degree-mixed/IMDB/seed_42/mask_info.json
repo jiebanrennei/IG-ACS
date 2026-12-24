@@ -1,0 +1,17 @@
+{
+  "dataset": "IMDB",
+  "mask_name": "raw_multi_degree-mixed",
+  "num_nodes": 4500,
+  "S_plus": null,
+  "S_plus_size": 0,
+  "edge_record_scope": "union of all metapaths; target local node IDs",
+  "seed": 42,
+  "num_edges_original": 79614,
+  "num_edges_masked": 65745,
+  "num_edges_deleted": 16710,
+  "num_edges_added": 2841,
+  "surviving_pairs_with_changed_count": 0,
+  "diagonal_counts_changed": 0,
+  "strategy": "degree-mixed",
+  "metric_protocol": "raw_union_v1"
+}

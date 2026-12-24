@@ -1,0 +1,25 @@
+pyt2)D:\binZhao\IG-ACS>python baseline/EDA-GCL-main/run_raw.py --dataset DBLP --attack all
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[input] DBLP clean nodes 4057 full edges 4473770 training edges 321719
+[run] D:\binZhao\IG-ACS\runs\edagcl_dblp_clean_20261203_142023_785278
+
+[EDA-GCL CS] P=75.49 R=59.94 F1=66.38 Jaccard=54.61 size=811.0 ARR_union=N/A(valid=0/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_dblp_clean_20261203_142023_785278
+[input] DBLP random-mixed nodes 4057 full edges 4670141 training edges 318975
+[run] D:\binZhao\IG-ACS\runs\edagcl_dblp_random-mixed_20261203_142359_351752
+
+[EDA-GCL CS] P=66.32 R=52.37 F1=58.17 Jaccard=45.42 size=811.0 ARR_union=52.37(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_dblp_random-mixed_20261203_142359_351752
+[input] DBLP degree-mixed nodes 4057 full edges 4549753 training edges 332452
+[run] D:\binZhao\IG-ACS\runs\edagcl_dblp_degree-mixed_20261203_142731_277123
+
+[EDA-GCL CS] P=67.14 R=53.11 F1=58.93 Jaccard=45.75 size=811.0 ARR_union=53.11(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_dblp_degree-mixed_20261203_142731_277123
+[input] DBLP metapath-dice nodes 4057 full edges 4871107 training edges 317451
+[run] D:\binZhao\IG-ACS\runs\edagcl_dblp_metapath-dice_20261203_143135_392907
+
+[EDA-GCL CS] P=58.53 R=46.09 F1=51.26 Jaccard=38.15 size=811.0 ARR_union=46.09(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\edagcl_dblp_metapath-dice_20261203_143135_392907
+
+(pyt2)D:\binZhao\IG-ACS>

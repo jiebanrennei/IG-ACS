@@ -1,0 +1,32 @@
+ Epoch=191, loss=7.4374, con=7.4075, intent=0.0000, rec=0.0173, this epoch 1.2736, total 248.6835
+(T) | Epoch=192, loss=7.3670, con=7.3343, intent=0.0000, rec=0.0176, this epoch 1.2649, total 249.9484
+(T) | Epoch=193, loss=7.3521, con=7.3159, intent=0.0000, rec=0.0291, this epoch 1.2613, total 251.2097
+(T) | Epoch=194, loss=7.3664, con=7.3286, intent=0.0000, rec=0.0298, this epoch 1.2605, total 252.4703
+(T) | Epoch=195, loss=7.3988, con=7.3599, intent=0.0000, rec=0.0337, this epoch 1.2982, total 253.7684
+(T) | Epoch=196, loss=7.4476, con=7.4086, intent=0.0000, rec=0.0336, this epoch 1.2729, total 255.0413
+(T) | Epoch=197, loss=7.4959, con=7.4572, intent=0.0000, rec=0.0356, this epoch 1.2904, total 256.3317
+(T) | Epoch=198, loss=7.5153, con=7.4766, intent=0.0000, rec=0.0439, this epoch 1.3251, total 257.6568
+(T) | Epoch=199, loss=7.4966, con=7.4584, intent=0.0000, rec=0.0332, this epoch 1.3092, total 258.9660
+(T) | Epoch=200, loss=7.4470, con=7.4090, intent=0.0000, rec=0.0347, this epoch 1.3201, total 260.2861  alpha=[pap:0.964, psp:0.036]
+[semantic-aggregation] {'status': 'zero_strength'}
+[ckpt] final checkpoint saved -> D:\binZhao\IG-ACS\runs\acm_metapath-dice_20261203_211528_180639\model.pt
+[classification] skipped by request; no classification metrics computed
+[query] 载入固定查询 150 个 <- ./configs/queries/acm_150_seed0.query
+[search-boost] mode=legacy factor=1.5 disabled=False
+[CS-dyn] k=10      P=79.87 R=0.66 F1=1.30 Jaccard=0.65 ARR_union=0.65(valid=150/150)
+[CS-dyn] k=20      P=80.27 R=1.32 F1=2.59 Jaccard=1.31 ARR_union=1.31(valid=150/150)
+[CS-dyn] k=50      P=80.00 R=3.29 F1=6.29 Jaccard=3.27 ARR_union=3.28(valid=150/150)
+[CS-greedy-dyn] w=0.0  P=55.46 R=79.09 F1=63.81 Jaccard=48.37 size=1835.9 ARR_union=79.08(valid=150/150)
+[CS-greedy-dyn] w=0.1  P=57.51 R=76.92 F1=64.45 Jaccard=49.27 size=1717.9 ARR_union=76.97(valid=150/150)
+[CS-greedy-dyn] w=0.2  P=59.82 R=74.26 F1=64.92 Jaccard=50.06 size=1590.7 ARR_union=74.37(valid=150/150)
+[CS-greedy-dyn] w=0.3  P=62.36 R=70.98 F1=65.08 Jaccard=50.55 size=1454.4 ARR_union=71.17(valid=150/150)
+[CS-greedy-dyn] w=0.5  P=66.61 R=60.77 F1=62.22 Jaccard=48.57 size=1126.6 ARR_union=61.18(valid=150/150)
+[CS-greedy-dyn] w=0.7  P=69.94 R=45.40 F1=53.77 Jaccard=40.62 size=738.7 ARR_union=46.16(valid=150/150)
+[CS-greedy-dyn] w=1.0  P=14.33 R=0.02 F1=0.03 Jaccard=0.02 size=1.3 ARR_union=0.02(valid=150/150)
+[search-predictions] log\run_ACM_20261203_211531.log.communities.json
+[timing] 训练时间=260.47s, 测试时间=146.41s, 总运行时间=407.87s (每轮均值=1.302s)
+-----------------
+[done] D:\binZhao\IG-ACS\runs\acm_metapath-dice_20261203_211528_180639
+
+(pyt2)D:\binZhao\IG-ACS>
+(pyt2)D:\binZhao\IG-ACS>

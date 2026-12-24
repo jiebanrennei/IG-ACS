@@ -1,0 +1,23 @@
+{
+  "dataset": "IMDB",
+  "mask": "dice",
+  "stage": "run",
+  "perturbed_data": null,
+  "base_data": null,
+  "output_root": "D:\\binZhao\\IG-ACS\\baseline\\CLUHCS\\code_meow\\embeds_masked",
+  "device": "cuda:0",
+  "seed": 0,
+  "num_queries": 150,
+  "query_seed": 42,
+  "epochs": 1000,
+  "patience": 15,
+  "lr": 0.0001,
+  "weight_decay": 0.001,
+  "hidden_dim": 64,
+  "dropout": 0.2,
+  "tau": 1.0,
+  "u": 0.8,
+  "t_hops": 2,
+  "t_n_layers": 4,
+  "w": 0.2
+}

@@ -1,0 +1,17 @@
+final checkpoint saved -> D:\binZhao\IG-ACS\runs\acm_rawmix_20261204_112649_193603\model.pt
+[classification] skipped by request; no classification metrics computed
+[query] 载入固定查询 150 个 <- ./configs/queries/acm_150_seed0.query
+[search-boost] mode=legacy factor=1.5 disabled=False
+[CS-dyn] k=10      P=83.40 R=0.70 F1=1.38 Jaccard=0.70 ARR_union=0.70(valid=150/150)
+[CS-dyn] k=20      P=83.37 R=1.39 F1=2.74 Jaccard=1.39 ARR_union=1.40(valid=150/150)
+[CS-dyn] k=50      P=83.29 R=3.48 F1=6.65 Jaccard=3.46 ARR_union=3.49(valid=150/150)
+[CS-greedy-dyn] w=0.0  P=57.16 R=81.86 F1=65.88 Jaccard=50.54 size=1840.1 ARR_union=81.91(valid=150/150)
+[CS-greedy-dyn] w=0.1  P=59.24 R=79.61 F1=66.52 Jaccard=51.40 size=1723.0 ARR_union=79.68(valid=150/150)
+[CS-greedy-dyn] w=0.2  P=61.48 R=76.91 F1=66.95 Jaccard=52.08 size=1599.0 ARR_union=76.99(valid=150/150)
+[CS-greedy-dyn] w=0.3  P=63.99 R=73.60 F1=67.13 Jaccard=52.53 size=1465.7 ARR_union=73.71(valid=150/150)
+[CS-greedy-dyn] w=0.5  P=69.61 R=63.80 F1=65.37 Jaccard=51.04 size=1159.8 ARR_union=64.01(valid=150/150)
+[CS-greedy-dyn] w=0.7  P=74.02 R=46.05 F1=55.71 Jaccard=41.32 size=760.2 ARR_union=46.35(valid=150/150)
+[CS-greedy-dyn] w=1.0  P=17.64 R=0.03 F1=0.07 Jaccard=0.03 size=1.5 ARR_union=0.03(valid=150/150)
+[search-predictions] log\run_ACM_20261204_112652.log.communities.json
+[timing] 训练时间=263.55s, 测试时间=132.22s, 总运行时间=396.78s (每轮均值=1.318s)
+-----------------

@@ -1,0 +1,50 @@
+{
+  "dataset": "DBLP",
+  "type": "raw_multirelation_mixed",
+  "seed": 42,
+  "edge_noise_ratio": 0.04999039930541062,
+  "edge_drop_ratio": 0.04999039930541062,
+  "feature_noise_std": 0.0,
+  "ratio_scope": "all raw relation types",
+  "relations": {
+    "pa": {
+      "local_id_types": [
+        1,
+        0
+      ],
+      "original_edges": 19645,
+      "deleted": 982,
+      "added": 982,
+      "actual_each_ratio": 0.04998727411555103,
+      "rng_stream_id": 3726704354,
+      "policy": "uniform_deletion_insertion",
+      "evaluation_file": "evaluation/raw_pa_changes.npz"
+    },
+    "pc": {
+      "local_id_types": [
+        1,
+        3
+      ],
+      "original_edges": 14328,
+      "deleted": 716,
+      "added": 716,
+      "actual_each_ratio": 0.04997208263539922,
+      "rng_stream_id": 3107491727,
+      "policy": "one_per_row_replacement",
+      "evaluation_file": "evaluation/raw_pc_changes.npz"
+    },
+    "pt": {
+      "local_id_types": [
+        1,
+        2
+      ],
+      "original_edges": 85810,
+      "deleted": 4290,
+      "added": 4290,
+      "actual_each_ratio": 0.04999417317328983,
+      "rng_stream_id": 1736173356,
+      "policy": "uniform_deletion_insertion",
+      "evaluation_file": "evaluation/raw_pt_changes.npz"
+    }
+  }
+}

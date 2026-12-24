@@ -8,27 +8,41 @@ import random
 
 class Graph:
 
-    def __init__(self, edges):
-        self.neighbors, self.n_nodes, self.adj_mat, self.degree = self._init_from_edges(edges)
+    def __init__(self, edges, num_nodes=None):
+        self.neighbors, self.n_nodes, self.adj_mat, self.degree = self._init_from_edges(edges, num_nodes)
 
     @staticmethod
-    def _init_from_edges(edges: np.ndarray) -> (Dict[int, Set[int]], int, sp.spmatrix):
-        neighbors = collections.defaultdict(set)
-        degrees = {}
-        max_id = -1
-        for u, v in edges:
-            degrees[u] = degrees.get(u, 0) + 1
-            degrees[v] = degrees.get(v, 0) + 1
+    def _init_from_edges(edges: np.ndarray, num_nodes=None) -> (Dict[int, Set[int]], int, sp.spmatrix):
+        # 使用 scipy 向量化构建（快速）
+        edges = np.asarray(edges, dtype=np.int64).reshape(-1, 2)
+        inferred = int(edges.max()) + 1 if edges.size else 0
+        n_nodes = inferred if num_nodes is None else int(num_nodes)
+        if n_nodes < inferred or n_nodes < 0 or np.any(edges < 0):
+            raise ValueError('Invalid edge endpoint or num_nodes')
 
-            max_id = max(max_id, u, v)
-            if u != v:
-                neighbors[u].add(v)
-                neighbors[v].add(u)
-        n_nodes = len(neighbors)
-        if (max_id + 1) != n_nodes:
-            raise ValueError('Please re-label nodes first!')
-        adj_mat = sp.csr_matrix((np.ones(len(edges)), edges.T), shape=(n_nodes, n_nodes))
-        adj_mat += adj_mat.T
+        # 过滤自环
+        edges = edges[edges[:, 0] != edges[:, 1]]
+
+        # 用 scipy 构建邻接矩阵（快速）
+        adj_mat = sp.csr_matrix(
+            (np.ones(len(edges), dtype=np.float32), (edges[:, 0], edges[:, 1])),
+            shape=(n_nodes, n_nodes)
+        )
+        # 对称化
+        adj_mat = adj_mat + adj_mat.T
+        adj_mat = (adj_mat > 0).astype(np.float32)
+
+        # 计算度数（向量化）
+        degrees_arr = np.array(adj_mat.sum(axis=1)).flatten().astype(int)
+        degrees = {i: int(degrees_arr[i]) for i in range(n_nodes)}
+
+        # 构建邻居字典（用 CSR 格式快速切片）
+        adj_csr = adj_mat.tocsr()
+        neighbors = {}
+        for i in range(n_nodes):
+            start, end = adj_csr.indptr[i], adj_csr.indptr[i+1]
+            neighbors[i] = set(adj_csr.indices[start:end].tolist())
+
         return neighbors, n_nodes, adj_mat, degrees
 
     def setParentGraph(self, parentGraph):
@@ -93,7 +107,7 @@ class Graph:
         edges_array = np.array(subgraph_edges)
 
         # 创建一个新的Graph实例作为子图
-        subgraph = Graph(edges_array)
+        subgraph = Graph(edges_array, num_nodes=len(node_mapping))
 
         return subgraph, node_mapping
 
@@ -155,7 +169,8 @@ class Graph:
                 if node < nb:  # 确保每条边只添加一次
                     edges_list.append((node, nb))
 
-        edges_array = np.array(edges_list)
+        edges_array = np.array(edges_list, dtype=np.int64).reshape(-1, 2)
         self.adj_mat = sp.csr_matrix((np.ones(len(edges_list)), edges_array.T), shape=(self.n_nodes, self.n_nodes))
         self.adj_mat += self.adj_mat.T  # 使邻接矩阵对称
+        self.degree = {node: len(nbs) for node, nbs in self.neighbors.items()}
 

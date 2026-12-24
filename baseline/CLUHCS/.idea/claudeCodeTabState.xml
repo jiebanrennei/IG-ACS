@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ClaudeCodeTabState">
+    <option name="tabSessions">
+      <map>
+        <entry key="0">
+          <value>
+            <TabSessionState>
+              <option name="projectPath" value="D:\binZhao\刘双源（第三章）\GTC-MEOW - 副本" />
+              <option name="provider" value="claude" />
+              <option name="sessionId" value="0820b9f9-b2eb-4740-b050-5875613d4399" />
+              <option name="cwd" value="D:\binZhao\刘双源（第三章）\GTC-MEOW - 副本" />
+              <option name="model" value="claude-sonnet-5[1m]" />
+              <option name="permissionMode" value="default" />
+            </TabSessionState>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

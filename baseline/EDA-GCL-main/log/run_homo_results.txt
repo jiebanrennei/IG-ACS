@@ -1,0 +1,84 @@
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/marginal'}
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/marginal'}
+epoch: 200
+micro_f1: 89.39¡À0.67, macro_f1: 89.41¡À0.65, acc: 89.39¡À0.67
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/random'}
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/degree'}
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/degree'}
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/random'}
+epoch: 200
+micro_f1: 90.27¡À0.47, macro_f1: 90.27¡À0.51, acc: 90.27¡À0.47
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/degree'}
+epoch: 200
+micro_f1: 89.35¡À0.63, macro_f1: 89.40¡À0.65, acc: 89.35¡À0.63
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/dice'}
+epoch: 200
+micro_f1: 83.41¡À0.59, macro_f1: 83.34¡À0.59, acc: 83.41¡À0.59
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/marginal'}
+epoch: 200
+micro_f1: 89.64¡À0.79, macro_f1: 89.69¡À0.78, acc: 89.64¡À0.79
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/random'}
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/random', 'sparsify_topk': None}
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/random', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 76.36¡À0.60, macro_f1: 71.87¡À1.20, acc: 76.36¡À0.60
+########################################
+{'dataset': 'DBLP', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/DBLP_masked/random', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 91.94¡À0.63, macro_f1: 91.05¡À0.72, acc: 91.94¡À0.63
+########################################
+{'dataset': 'IMDB', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/IMDB_masked/random', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 69.70¡À0.81, macro_f1: 69.68¡À0.78, acc: 69.70¡À0.81
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/marginal', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 77.47¡À1.40, macro_f1: 74.99¡À2.25, acc: 77.47¡À1.40
+########################################
+{'dataset': 'DBLP', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/DBLP_masked/marginal', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 89.96¡À1.81, macro_f1: 88.80¡À2.05, acc: 89.96¡À1.81
+########################################
+{'dataset': 'IMDB', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/IMDB_masked/marginal', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 67.86¡À0.89, macro_f1: 67.86¡À0.84, acc: 67.86¡À0.89
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/marginal', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 76.44¡À0.96, macro_f1: 72.57¡À1.13, acc: 76.44¡À0.96
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/dice', 'sparsify_topk': 50}
+########################################
+{'dataset': 'DBLP', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/DBLP_masked/dice', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 79.73¡À1.48, macro_f1: 78.38¡À1.89, acc: 79.73¡À1.48
+epoch: 200
+micro_f1: 91.31¡À0.85, macro_f1: 90.20¡À1.12, acc: 91.31¡À0.85
+########################################
+{'dataset': 'IMDB', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/IMDB_masked/dice', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 66.31¡À0.47, macro_f1: 66.21¡À0.57, acc: 66.31¡À0.47
+########################################
+{'dataset': 'ACM', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/ACM_masked/degree', 'sparsify_topk': 50}
+########################################
+{'dataset': 'IMDB', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/IMDB_masked/degree', 'sparsify_topk': 50}
+########################################
+{'dataset': 'DBLP', 'gpu_id': 0, 'seed': 123, 'learning_rate_train': 0.001, 'learning_rate_adv': 0.0005, 'num_hidden': 256, 'num_proj_hidden': 1024, 'num_edge_hidden': 64, 'activation': 'prelu', 'base_model': 'GCNConv', 'num_layers': 2, 'tau': 0.4, 'num_epochs': 200, 'wd_train': 1e-05, 'wd_adv': 1e-05, 'reg_lambda': 0.5, 'adv_lambda': 1.0, 'perturbed_data': '../../data/DBLP_masked/degree', 'sparsify_topk': 50}
+epoch: 200
+micro_f1: 68.02¡À1.17, macro_f1: 67.94¡À1.18, acc: 68.02¡À1.17
+epoch: 200
+micro_f1: 76.95¡À0.63, macro_f1: 73.57¡À1.31, acc: 76.95¡À0.63
+epoch: 200
+micro_f1: 88.55¡À2.88, macro_f1: 87.47¡À2.70, acc: 88.55¡À2.88

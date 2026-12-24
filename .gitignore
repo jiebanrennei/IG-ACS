@@ -1,1 +1,5 @@
 baseline/EDA-GCL-main/dataset/*/*.pt
+__pycache__/
+*.py[cod]
+.pytest_cache/
+runs/

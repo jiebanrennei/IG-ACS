@@ -1,0 +1,17 @@
+{
+  "dataset": "ACM",
+  "mask_name": "raw_multi_clean",
+  "num_nodes": 4019,
+  "S_plus": null,
+  "S_plus_size": 0,
+  "edge_record_scope": "union of all metapaths; target local node IDs",
+  "seed": 42,
+  "num_edges_original": 2179883,
+  "num_edges_masked": 2179883,
+  "num_edges_deleted": 0,
+  "num_edges_added": 0,
+  "surviving_pairs_with_changed_count": 0,
+  "diagonal_counts_changed": 0,
+  "strategy": "clean",
+  "metric_protocol": "raw_union_v1"
+}

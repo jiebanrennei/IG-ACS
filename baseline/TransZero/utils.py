@@ -128,7 +128,13 @@ def laplacian_positional_encoding(g, pos_enc_dim):
 
     # 选择从第二个特征向量开始的 pos_enc_dim 个特征向量作为位置编码
     # 因为第一个特征向量是常数向量，通常不作为位置编码使用
-    lap_pos_enc = torch.from_numpy(EigVec[:, 1:pos_enc_dim+1]).float()  # 形状为 [num_nodes, pos_enc_dim]
+    selected = EigVec[:, 1:pos_enc_dim+1]
+    # eigs 即使对实对称矩阵也返回 complex dtype；仅允许舍弃数值误差级虚部。
+    if np.iscomplexobj(selected):
+        if not np.allclose(selected.imag, 0.0, atol=1e-8, rtol=0.0):
+            raise ValueError('Laplacian eigenvectors have significant imaginary components')
+        selected = selected.real.copy()
+    lap_pos_enc = torch.from_numpy(selected).float()
 
     return lap_pos_enc
 
@@ -190,23 +196,31 @@ def conductance_hop(adj, max_khop):
     adj_current_hop = adj  # 当前跳数的邻接矩阵初始化为原始邻接矩阵
 
     # 初始化结果张量，形状为 (max_khop+1, N)，其中 N 是节点数，max_khop 是最大跳数
-    results = torch.zeros((max_khop + 1, adj.shape[0]))
+    results = torch.zeros((max_khop + 1, adj.shape[0]), device=adj.device)
 
     # 循环遍历每个跳数（从 0 到 max_khop）
     for hop in range(max_khop + 1):
         adj_current_hop = torch.matmul(adj_current_hop, adj)  # 计算当前跳数的邻接矩阵（即跳数为 hop 的邻接矩阵）
 
-        # 计算当前跳数邻接矩阵的节点度（每个节点的连接数）
-        degree = torch.sum(adj_current_hop, dim=0)  # 每个节点的度，形状为 (N,)
-
-        # 对当前跳数邻接矩阵取符号，得到一个表示边是否存在的矩阵
-        adj_current_hop_sign = torch.sign(adj_current_hop)  # 符号矩阵，形状为 (N, N)
-
-        # 计算符号矩阵的度，表示存在边的节点数
-        degree_1 = torch.sum(adj_current_hop_sign, dim=0)  # 每个节点的符号度，形状为 (N,)
+        # PyTorch 1.12 的普通 sum(dim=0) 不支持此处的 SparseCPU 张量。
+        # 在稀疏分支使用 sparse.sum，只将长度 N 的求和结果转为稠密。
+        if adj_current_hop.layout != torch.strided:
+            current = adj_current_hop
+            if current.layout != torch.sparse_coo:
+                current = current.to_sparse_coo()
+            current = current.coalesce()
+            degree = torch.sparse.sum(current, dim=0).to_dense()
+            signed = torch.sparse_coo_tensor(
+                current.indices(), current.values().sign(),
+                current.shape, device=current.device
+            ).coalesce()
+            degree_1 = torch.sparse.sum(signed, dim=0).to_dense()
+        else:
+            degree = torch.sum(adj_current_hop, dim=0)
+            degree_1 = torch.sum(torch.sign(adj_current_hop), dim=0)
 
         # 计算当前跳数节点的传导性并将其存入结果矩阵
-        results[hop] = (degree - degree_1).to_dense().reshape(1, -1)  # 每个节点在当前跳数的传导性
+        results[hop] = degree - degree_1
 
         hop += 1  # 增加跳数（此行代码实际上不需要，因为 for 循环已自动递增）
 
@@ -227,7 +241,7 @@ def conductance_hop(adj, max_khop):
 
     # 如果 hop==1，即只有一个跳数时，将所有结果设为 1
     if hop == 1:
-        results = torch.ones((max_khop + 1, adj.shape[0]))
+        results = torch.ones((adj.shape[0], max_khop + 1), device=adj.device)
 
     return results  # 返回最终计算的传导性矩阵，形状为 (N, max_khop+1)
 

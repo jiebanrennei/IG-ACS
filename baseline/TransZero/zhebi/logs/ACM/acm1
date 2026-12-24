@@ -1,0 +1,24 @@
+(pyt2)D:\binZhao\IG-ACS>python baseline/TransZero/run_raw.py --dataset ACM --attack all
+[input] ACM clean 4019 nodes 2179883 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_acm_clean_20261203_134743_187739
+
+[TransZero GlobalSearch] P=46.94 R=66.43 F1=53.44 Jaccard=38.02 size=1821.5 ARR_union=N/A(valid=0/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_acm_clean_20261203_134743_187739
+[input] ACM random-mixed 4019 nodes 1987752 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_acm_random-mixed_20261203_134756_418615
+
+[TransZero GlobalSearch] P=45.48 R=63.23 F1=50.44 Jaccard=34.87 size=1773.3 ARR_union=64.02(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_acm_random-mixed_20261203_134756_418615
+[input] ACM degree-mixed 4019 nodes 1836913 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_acm_degree-mixed_20261203_134812_649434
+
+[TransZero GlobalSearch] P=44.50 R=66.45 F1=51.49 Jaccard=36.15 size=1898.8 ARR_union=71.02(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_acm_degree-mixed_20261203_134812_649434
+[input] ACM metapath-dice 4019 nodes 1909085 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_acm_metapath-dice_20261203_134828_892542
+
+[TransZero GlobalSearch] P=44.84 R=67.84 F1=52.35 Jaccard=36.93 size=1946.7 ARR_union=71.93(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_acm_metapath-dice_20261203_134828_892542
+
+(pyt2)D:\binZhao\IG-ACS>
+(pyt2)D:\binZhao\IG-ACS>

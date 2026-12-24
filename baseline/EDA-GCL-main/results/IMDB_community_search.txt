@@ -1,0 +1,14 @@
+Dataset: IMDB
+Top-k ratio: 0.2
+Num queries: 150
+Perturbed data: ../../data/IMDB_masked/degree
+
+Precision: 0.4687 ¡À 0.1847
+Recall:    0.2812 ¡À 0.1108
+F1:        0.3515 ¡À 0.1385
+Jaccard:   0.2221 ¡À 0.1058
+
+ÕÚ±Î»Ö¸´Ö¸±ê:
+ARR: 0.3431 ¡À 0.1331
+MDR: 0.1224 ¡À 0.0487
+ACS: 0.2779 ¡À 0.1051

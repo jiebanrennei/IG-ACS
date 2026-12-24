@@ -1,0 +1,40 @@
+{
+  "dataset": "IMDB",
+  "type": "raw_multirelation_mixed",
+  "strategy": "degree-mixed",
+  "seed": 42,
+  "edge_noise_ratio": 0.04996502885119776,
+  "edge_drop_ratio": 0.04996502885119776,
+  "feature_noise_std": 0.0,
+  "ratio_scope": "all raw relation types",
+  "relations": {
+    "ma": {
+      "local_id_types": [
+        0,
+        1
+      ],
+      "original_edges": 18004,
+      "deleted": 900,
+      "added": 900,
+      "actual_each_ratio": 0.04998889135747612,
+      "rng_stream_id": 1863566545,
+      "policy": "degree-mixed",
+      "evaluation_file": "evaluation/raw_ma_changes.npz",
+      "pool_factor": null
+    },
+    "md": {
+      "local_id_types": [
+        0,
+        2
+      ],
+      "original_edges": 4872,
+      "deleted": 243,
+      "added": 243,
+      "actual_each_ratio": 0.049876847290640396,
+      "rng_stream_id": 1468656150,
+      "policy": "degree-mixed",
+      "evaluation_file": "evaluation/raw_md_changes.npz",
+      "pool_factor": null
+    }
+  }
+}

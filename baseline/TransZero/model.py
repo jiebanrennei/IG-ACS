@@ -78,7 +78,7 @@ class PretrainModel(nn.Module):
         neighbor_tensor = self.readout(neighbor_tensor, torch.tensor([0]).to(self.config.device))  # (batch_size, 1, hidden_dim)
 
         # 去掉多余的维度并返回
-        return node_tensor.squeeze(), neighbor_tensor.squeeze()
+        return node_tensor.squeeze(-2), neighbor_tensor.squeeze(-2)
 
     def contrastive_link_loss(self, node_tensor, neighbor_tensor, adj_, minus_adj):
         """
@@ -106,7 +106,7 @@ class PretrainModel(nn.Module):
 
         # 3. 计算对比损失
         TotalLoss = 0.0  # 初始化总损失
-        ones = torch.ones(logits_aa.size(0)).cuda(logits_aa.device)  # 全 1 张量
+        ones = torch.ones_like(logits_aa)  # Preserve device, including CPU.
         TotalLoss += self.marginloss(logits_aa, logits_ba, ones)  # 边界损失: 原始 vs 随机
         TotalLoss += self.marginloss(logits_bb, logits_ab, ones)  # 边界损失: 随机 vs 原始
 

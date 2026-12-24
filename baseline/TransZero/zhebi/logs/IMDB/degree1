@@ -1,0 +1,25 @@
+t2)D:\binZhao\IG-ACS>python baseline/TransZero/run_raw.py --dataset IMDB --attack all
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[input] IMDB clean 4500 nodes 79614 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_imdb_clean_20261203_135925_176478
+
+[TransZero GlobalSearch] P=60.98 R=57.74 F1=58.23 Jaccard=43.75 size=1469.9 ARR_union=N/A(valid=0/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_imdb_clean_20261203_135925_176478
+[input] IMDB random-mixed 4500 nodes 74531 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_imdb_random-mixed_20261203_135938_490138
+
+[TransZero GlobalSearch] P=62.12 R=57.43 F1=59.04 Jaccard=45.33 size=1422.8 ARR_union=58.85(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_imdb_random-mixed_20261203_135938_490138
+[input] IMDB degree-mixed 4500 nodes 65745 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_imdb_degree-mixed_20261203_135950_545417
+
+[TransZero GlobalSearch] P=59.64 R=54.57 F1=56.40 Jaccard=43.01 size=1373.2 ARR_union=56.85(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_imdb_degree-mixed_20261203_135950_545417
+[input] IMDB metapath-dice 4500 nodes 76654 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_imdb_metapath-dice_20261203_140002_612302
+
+[TransZero GlobalSearch] P=62.08 R=46.39 F1=52.82 Jaccard=37.75 size=1120.5 ARR_union=47.81(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_imdb_metapath-dice_20261203_140002_612302
+
+(pyt2)D:\binZhao\IG-ACS>

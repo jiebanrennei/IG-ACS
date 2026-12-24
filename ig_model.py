@@ -434,7 +434,7 @@ class IntentGuidedAdversarialModel(nn.Module):
 
         返回长度 R 的 list, 每个元素结构与 forward 的 dict 相同。
         """
-        zs, _, _ = self.encoder.encode_per_relation(
+        zs = self.encoder.encode_raw_relations(
             x, edge_index_list, edge_weight_list, intent_vector)
         infos = []
         for r in range(self.num_relations):
@@ -446,7 +446,7 @@ class IntentGuidedAdversarialModel(nn.Module):
     def refresh_candidate_edges_multi(self, x, edge_index_list,
                                       edge_weight_list, intent_vector):
         """逐关系刷新候选新边缓存(各自嵌入空间内重选)。"""
-        zs, _, _ = self.encoder.encode_per_relation(
+        zs = self.encoder.encode_raw_relations(
             x, edge_index_list, edge_weight_list, intent_vector)
         for r in range(self.num_relations):
             upper = self.filter_upper_edges(edge_index_list[r])
@@ -718,7 +718,8 @@ class IntentContrastiveModel(nn.Module):
         - L_reconstruction: 可疑节点在两视图中的 KL 散度 (创新点二/四)
         """
         l_contrastive = self.contrastive_loss(z_adv, z_rec)
-        l_intent = self.intent_consistency_loss(z_adv, z_rec, intent_vector)
+        l_intent = (self.intent_consistency_loss(z_adv, z_rec, intent_vector)
+                    if self.lambda_intent != 0 else z_adv.new_zeros(()))
 
         loss = l_contrastive + self.lambda_intent * l_intent
 

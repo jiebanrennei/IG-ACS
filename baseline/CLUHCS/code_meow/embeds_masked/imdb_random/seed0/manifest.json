@@ -1,0 +1,45 @@
+{
+  "dataset": "IMDB",
+  "mask": "random",
+  "source": "D:\\binZhao\\IG-ACS\\data\\IMDB_masked\\random",
+  "base": "D:\\binZhao\\IG-ACS\\datasets\\imdb_new",
+  "protocol": "meta-path-only masking; original full heterogeneous relation view retained",
+  "target_nodes": 4500,
+  "type_counts": [
+    4500,
+    6827,
+    2004
+  ],
+  "relation_edges": 59083,
+  "search_edges": 58537,
+  "meta_paths": [
+    "mam.npz",
+    "mdm.npz"
+  ],
+  "meta_path_nnz": [
+    100186,
+    18710
+  ],
+  "pathsim_zero_diagonal": "positive original self-count when available; otherwise unit fallback, only for similarity denominator",
+  "source_sha256": {
+    "D:\\binZhao\\IG-ACS\\data\\IMDB_masked\\random\\edges_added.npy": "fdee2f2368bf2af9c942f32cce9d982e48dfc46889bf923e99bc9ac834a4ba46",
+    "D:\\binZhao\\IG-ACS\\data\\IMDB_masked\\random\\edges_deleted.npy": "fda0e72e1fda3b9be3202d0a24cc614bd78034042311df5cc04a76536ba17373",
+    "D:\\binZhao\\IG-ACS\\data\\IMDB_masked\\random\\labels.npy": "f290682c4eedda582efd68f42db7ea538e8e44e9d072f6e0000a4a097a0b4830",
+    "D:\\binZhao\\IG-ACS\\data\\IMDB_masked\\random\\m_feat.npz": "27adc562ddfc013aacbe7e6659df6a09ef8281054473fefa1896e57ead4e2b29",
+    "D:\\binZhao\\IG-ACS\\data\\IMDB_masked\\random\\mam.npz": "505a62a66f2a0ccf3a5e44d70c7e3c00ef83c550f147a8f7bd129e82813295d8",
+    "D:\\binZhao\\IG-ACS\\data\\IMDB_masked\\random\\mask_info.json": "9cba404a37057a9ce039518eddc9413bc92eca4fd16ff53e86c4917008f7ad94",
+    "D:\\binZhao\\IG-ACS\\data\\IMDB_masked\\random\\mdm.npz": "e24df071b0d2b867306aa828a631f5ad75cfc0ca2090636b39c22ef344fec63a",
+    "D:\\binZhao\\IG-ACS\\datasets\\imdb_new\\adj.npz": "ece29e72588d9b5a4f92eceb29b192bdacdb00f739a16d711756f4066eb19a5d",
+    "D:\\binZhao\\IG-ACS\\datasets\\imdb_new\\edge2type.pickle": "75a099b3200e8fd442d5bd2f16da08b9e720227542860e50aeb428812463467e",
+    "D:\\binZhao\\IG-ACS\\datasets\\imdb_new\\labels.npy": "f290682c4eedda582efd68f42db7ea538e8e44e9d072f6e0000a4a097a0b4830",
+    "D:\\binZhao\\IG-ACS\\datasets\\imdb_new\\m_feat.npz": "27adc562ddfc013aacbe7e6659df6a09ef8281054473fefa1896e57ead4e2b29",
+    "D:\\binZhao\\IG-ACS\\datasets\\imdb_new\\mam.npz": "eab79abcd9b364444df1dce333ebaf67e24d16f394eeef5aab11c821cdba9da9",
+    "D:\\binZhao\\IG-ACS\\datasets\\imdb_new\\mdm.npz": "e24df071b0d2b867306aa828a631f5ad75cfc0ca2090636b39c22ef344fec63a",
+    "D:\\binZhao\\IG-ACS\\datasets\\imdb_new\\node_types.npy": "c6ea84cfaec1126ed9239cc9ae7a241a216a67fd1c07ced36ef058acd2a008de"
+  },
+  "pathsim_denominator_repairs": [
+    4500,
+    4500
+  ],
+  "positive_pairs": 2380
+}

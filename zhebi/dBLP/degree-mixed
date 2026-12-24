@@ -1,0 +1,18 @@
+(T) | Epoch=200, loss=6.7143, con=6.6980, intent=0.0000, rec=0.0020, this epoch 2.1898, total 450.3790  alpha=[apa:0.926, apcpa:0.037, aptpa:0.037]
+[semantic-aggregation] {'status': 'zero_strength'}
+[ckpt] final checkpoint saved -> D:\binZhao\IG-ACS\runs\dblp_degree-mixed_20261203_202140_740494\model.pt
+[classification] skipped by request; no classification metrics computed
+[query] 载入固定查询 150 个 <- ./configs/queries/dblp_150_seed0.query
+[search-boost] mode=legacy factor=1.5 disabled=False
+[CS-dyn] k=10      P=65.47 R=0.66 F1=1.30 Jaccard=0.66 ARR_union=0.66(valid=150/150)
+[CS-dyn] k=20      P=64.00 R=1.29 F1=2.52 Jaccard=1.28 ARR_union=1.29(valid=150/150)
+[CS-dyn] k=50      P=59.80 R=3.00 F1=5.71 Jaccard=2.96 ARR_union=3.00(valid=150/150)
+[CS-greedy-dyn] w=0.0  P=33.16 R=62.96 F1=43.12 Jaccard=27.78 size=1911.7 ARR_union=62.96(valid=150/150)
+[CS-greedy-dyn] w=0.1  P=34.01 R=59.52 F1=42.96 Jaccard=27.68 size=1761.9 ARR_union=59.52(valid=150/150)
+[CS-greedy-dyn] w=0.2  P=35.03 R=55.52 F1=42.61 Jaccard=27.42 size=1594.9 ARR_union=55.52(valid=150/150)
+[CS-greedy-dyn] w=0.3  P=36.27 R=50.55 F1=41.86 Jaccard=26.86 size=1402.3 ARR_union=50.55(valid=150/150)
+[CS-greedy-dyn] w=0.5  P=39.01 R=36.13 F1=37.07 Jaccard=23.40 size=902.2 ARR_union=36.13(valid=150/150)
+[CS-greedy-dyn] w=0.7  P=29.90 R=5.37 F1=8.07 Jaccard=4.70 size=103.9 ARR_union=5.37(valid=150/150)
+[CS-greedy-dyn] w=1.0  P=2.67 R=0.00 F1=0.01 Jaccard=0.00 size=1.0 ARR_union=0.00(valid=150/150)
+[search-predictions] log\run_DBLP_20261203_202144.log.communities.json
+[timing] 训练时间=450.62s, 测试时间=252.20s, 总运行时间=705.65s (每轮均值=2.253s)

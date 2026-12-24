@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ClaudeCodeTabState">
+    <option name="tabSessions">
+      <map>
+        <entry key="0">
+          <value>
+            <TabSessionState>
+              <option name="projectPath" value="D:\binZhao\IG-ACS" />
+              <option name="provider" value="codex" />
+              <option name="sessionId" value="01a207f4-1419-78e3-bfd1-d71fce561a02" />
+              <option name="cwd" value="D:\binZhao\IG-ACS" />
+              <option name="model" value="gpt-6-astra" />
+              <option name="permissionMode" value="default" />
+            </TabSessionState>
+          </value>
+        </entry>
+        <entry key="1">
+          <value>
+            <TabSessionState>
+              <option name="projectPath" value="D:\binZhao\IG-ACS" />
+              <option name="provider" value="codex" />
+              <option name="sessionId" value="01a21122-0adb-7c11-97d7-ef7042ae4775" />
+              <option name="cwd" value="D:\binZhao\IG-ACS" />
+              <option name="model" value="gpt-6-astra" />
+              <option name="permissionMode" value="default" />
+            </TabSessionState>
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="tabCount" value="2" />
+  </component>
+</project>

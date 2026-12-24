@@ -1,0 +1,37 @@
+{
+  "dataset": "ACM",
+  "type": "raw_multirelation_mixed",
+  "seed": 42,
+  "edge_noise_ratio": 0.04992539882933548,
+  "edge_drop_ratio": 0.04992539882933548,
+  "feature_noise_std": 0.0,
+  "ratio_scope": "all raw relation types",
+  "relations": {
+    "pa": {
+      "local_id_types": [
+        0,
+        1
+      ],
+      "original_edges": 13407,
+      "deleted": 670,
+      "added": 670,
+      "actual_each_ratio": 0.049973894234355186,
+      "rng_stream_id": 29486566,
+      "policy": "uniform_deletion_insertion",
+      "evaluation_file": "evaluation/raw_pa_changes.npz"
+    },
+    "ps": {
+      "local_id_types": [
+        0,
+        2
+      ],
+      "original_edges": 4019,
+      "deleted": 200,
+      "added": 200,
+      "actual_each_ratio": 0.04976362279173924,
+      "rng_stream_id": 215242404,
+      "policy": "one_per_row_replacement",
+      "evaluation_file": "evaluation/raw_ps_changes.npz"
+    }
+  }
+}

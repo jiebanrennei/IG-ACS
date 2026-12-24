@@ -1,0 +1,23 @@
+(T) | Epoch=197, loss=7.4624, con=7.4365, intent=0.0000, rec=0.0199, this epoch 1.2381, total 248.7711
+(T) | Epoch=198, loss=7.5257, con=7.5016, intent=0.0000, rec=0.0181, this epoch 1.2382, total 250.0093
+(T) | Epoch=199, loss=7.5672, con=7.5445, intent=0.0000, rec=0.0136, this epoch 1.2367, total 251.2460
+(T) | Epoch=200, loss=7.5534, con=7.5317, intent=0.0000, rec=0.0133, this epoch 1.2237, total 252.4697  alpha=[pap:0.935, psp:0.065]
+[semantic-aggregation] {'status': 'zero_strength'}
+[ckpt] final checkpoint saved -> D:\binZhao\IG-ACS\runs\acm_degree-mixed_20261203_210822_464297\model.pt
+[classification] skipped by request; no classification metrics computed
+[query] 载入固定查询 150 个 <- ./configs/queries/acm_150_seed0.query
+[search-boost] mode=legacy factor=1.5 disabled=False
+[CS-dyn] k=10      P=77.00 R=0.62 F1=1.23 Jaccard=0.62 ARR_union=0.74(valid=150/150)
+[CS-dyn] k=20      P=77.40 R=1.25 F1=2.45 Jaccard=1.25 ARR_union=1.42(valid=150/150)
+[CS-dyn] k=50      P=78.77 R=3.19 F1=6.11 Jaccard=3.17 ARR_union=3.68(valid=150/150)
+[CS-greedy-dyn] w=0.0  P=58.11 R=84.60 F1=67.36 Jaccard=52.28 size=1875.3 ARR_union=84.93(valid=150/150)
+[CS-greedy-dyn] w=0.1  P=60.17 R=82.86 F1=68.19 Jaccard=53.34 size=1768.7 ARR_union=83.31(valid=150/150)
+[CS-greedy-dyn] w=0.2  P=62.35 R=80.73 F1=68.86 Jaccard=54.27 size=1656.1 ARR_union=81.30(valid=150/150)
+[CS-greedy-dyn] w=0.3  P=64.73 R=78.00 F1=69.26 Jaccard=54.93 size=1533.5 ARR_union=78.80(valid=150/150)
+[CS-greedy-dyn] w=0.5  P=69.46 R=69.52 F1=68.01 Jaccard=54.24 size=1241.4 ARR_union=70.83(valid=150/150)
+[CS-greedy-dyn] w=0.7  P=74.96 R=54.81 F1=61.64 Jaccard=47.92 size=874.3 ARR_union=56.97(valid=150/150)
+[CS-greedy-dyn] w=1.0  P=13.33 R=0.01 F1=0.03 Jaccard=0.01 size=1.2 ARR_union=0.02(valid=150/150)
+[search-predictions] log\run_ACM_20261203_210825.log.communities.json
+[timing] 训练时间=252.66s, 测试时间=158.75s, 总运行时间=412.40s (每轮均值=1.263s)
+-----------------
+[done] D:\binZhao\IG-ACS\runs\acm_degree-mixed_20261203_210822_464297

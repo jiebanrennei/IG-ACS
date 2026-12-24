@@ -1,0 +1,7 @@
+{
+  "clean": {
+    "source": "runs/joint_relation_acm_20261206_142341_056723/clean",
+    "variant": "intent_confidence",
+    "targets": "targets_intent_confidence.json"
+  }
+}

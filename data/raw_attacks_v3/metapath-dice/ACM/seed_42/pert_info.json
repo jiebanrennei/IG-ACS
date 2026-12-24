@@ -1,0 +1,51 @@
+{
+  "dataset": "ACM",
+  "type": "raw_multirelation_mixed",
+  "strategy": "metapath-dice",
+  "seed": 42,
+  "edge_noise_ratio": 0.04992539882933548,
+  "edge_drop_ratio": 0.04992539882933548,
+  "feature_noise_std": 0.0,
+  "ratio_scope": "all raw relation types",
+  "relations": {
+    "pa": {
+      "local_id_types": [
+        0,
+        1
+      ],
+      "original_edges": 13407,
+      "deleted": 670,
+      "added": 670,
+      "actual_each_ratio": 0.049973894234355186,
+      "rng_stream_id": 29486566,
+      "policy": "metapath-dice",
+      "evaluation_file": "evaluation/raw_pa_changes.npz",
+      "pool_factor": 2,
+      "delete_candidates": 1340,
+      "delete_selected_positive": 556,
+      "delete_selected_score_sum": 0.05894044655793738,
+      "add_candidates": 1340,
+      "add_selected_positive": 670,
+      "add_selected_score_sum": 0.02310807296504068,
+      "scoring": "exact single-edit binary metapath support delta on clean graph; per-path clean-edge normalization; static candidate ranking; nonpositive edits allowed to fill budget"
+    },
+    "ps": {
+      "local_id_types": [
+        0,
+        2
+      ],
+      "original_edges": 4019,
+      "deleted": 200,
+      "added": 200,
+      "actual_each_ratio": 0.04976362279173924,
+      "rng_stream_id": 215242404,
+      "policy": "metapath-dice",
+      "evaluation_file": "evaluation/raw_ps_changes.npz",
+      "pool_factor": 2,
+      "selected_joint_positive": 200,
+      "joint_candidates": 400,
+      "selected_joint_score_sum": 0.036257260288764186,
+      "scoring": "exact single-edit binary metapath support delta on clean graph; per-path clean-edge normalization; static candidate ranking; nonpositive edits allowed to fill budget"
+    }
+  }
+}

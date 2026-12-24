@@ -3,8 +3,8 @@
   "mask_name": "marginal",
   "num_nodes": 4019,
   "num_edges_original": 28926,
-  "num_edges_masked": 27869,
-  "num_edges_deleted": 1057,
+  "num_edges_masked": 22581,
+  "num_edges_deleted": 6345,
   "num_edges_added": 0,
   "S_plus": [
     1,

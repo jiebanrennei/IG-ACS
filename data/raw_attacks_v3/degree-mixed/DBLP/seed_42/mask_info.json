@@ -1,0 +1,17 @@
+{
+  "dataset": "DBLP",
+  "mask_name": "raw_multi_degree-mixed",
+  "num_nodes": 4057,
+  "S_plus": null,
+  "S_plus_size": 0,
+  "edge_record_scope": "union of all metapaths; target local node IDs",
+  "seed": 42,
+  "num_edges_original": 4473770,
+  "num_edges_masked": 4549753,
+  "num_edges_deleted": 437055,
+  "num_edges_added": 513038,
+  "surviving_pairs_with_changed_count": 0,
+  "diagonal_counts_changed": 0,
+  "strategy": "degree-mixed",
+  "metric_protocol": "raw_union_v1"
+}

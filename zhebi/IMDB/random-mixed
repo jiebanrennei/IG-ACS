@@ -1,0 +1,24 @@
+(T) | Epoch=196, loss=7.2786, con=7.1951, intent=0.0000, rec=0.0450, this epoch 0.8797, total 173.1591
+(T) | Epoch=197, loss=7.2704, con=7.1883, intent=0.0000, rec=0.0372, this epoch 0.8756, total 174.0347
+(T) | Epoch=198, loss=7.2774, con=7.1959, intent=0.0000, rec=0.0402, this epoch 0.8676, total 174.9023
+(T) | Epoch=199, loss=7.2968, con=7.2164, intent=0.0000, rec=0.0392, this epoch 0.8822, total 175.7845
+(T) | Epoch=200, loss=7.3057, con=7.2253, intent=0.0000, rec=0.0383, this epoch 0.9234, total 176.7079  alpha=[mam:0.051, mdm:0.949]
+[semantic-aggregation] {'status': 'zero_strength'}
+[ckpt] final checkpoint saved -> D:\binZhao\IG-ACS\runs\imdb_rawmix_20261203_205410_916207\model.pt
+[classification] skipped by request; no classification metrics computed
+[query] 载入固定查询 150 个 <- ./configs/queries/imdb_150_seed0.query
+[search-boost] mode=legacy factor=1.5 disabled=False
+[CS-dyn] k=10      P=78.53 R=0.52 F1=1.04 Jaccard=0.52 ARR_union=0.54(valid=150/150)
+[CS-dyn] k=20      P=78.10 R=1.04 F1=2.06 Jaccard=1.04 ARR_union=1.08(valid=150/150)
+[CS-dyn] k=50      P=75.75 R=2.53 F1=4.89 Jaccard=2.51 ARR_union=2.65(valid=150/150)
+[CS-greedy-dyn] w=0.0  P=51.43 R=71.50 F1=58.49 Jaccard=43.13 size=2073.1 ARR_union=73.70(valid=150/150)
+[CS-greedy-dyn] w=0.1  P=52.33 R=68.29 F1=57.97 Jaccard=42.84 size=1931.4 ARR_union=70.58(valid=150/150)
+[CS-greedy-dyn] w=0.2  P=53.06 R=64.96 F1=57.61 Jaccard=42.56 size=1787.4 ARR_union=67.32(valid=150/150)
+[CS-greedy-dyn] w=0.3  P=55.33 R=60.21 F1=56.18 Jaccard=41.42 size=1603.0 ARR_union=62.60(valid=150/150)
+[CS-greedy-dyn] w=0.5  P=54.46 R=44.73 F1=47.90 Jaccard=34.54 size=1105.4 ARR_union=47.04(valid=150/150)
+[CS-greedy-dyn] w=0.7  P=44.49 R=19.03 F1=25.15 Jaccard=16.94 size=400.0 ARR_union=20.57(valid=150/150)
+[CS-greedy-dyn] w=1.0  P=0.00 R=0.00 F1=0.00 Jaccard=0.00 size=1.0 ARR_union=0.00(valid=150/150)
+[search-predictions] log\run_IMDB_20261203_205414.log.communities.json
+[timing] 训练时间=176.84s, 测试时间=64.67s, 总运行时间=241.99s (每轮均值=0.884s)
+-----------------
+[done] D:\binZhao\IG-ACS\runs\imdb_rawmix_20261203_205410_916207

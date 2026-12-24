@@ -38,6 +38,8 @@ class ExpansionEnv:
         '''
         self.graph = graph
         self.n_nodes = self.graph.n_nodes
+        self.boundaries = [graph.outer_boundary([v for v in trajectory if v != 'EOS'])
+                           for trajectory in self.trajectories]
 
     def reset(self):
         '''
@@ -46,10 +48,11 @@ class ExpansionEnv:
         # 这一步初始化环境
         # self.trajectories是一个二维数组，初始化为种子节点[[1],[2]...]
         self.trajectories = [x.copy() for x in self.data]
+        self.boundaries = [self.graph.outer_boundary([v for v in x if v != 'EOS']) for x in self.data]
         # 初始化程序对于各个种子节点扩展停止的标志
         self.dones = [x[-1] == 'EOS' or len(x) >= self.max_size or len(self.graph.outer_boundary(x)) == 0
                       for x in self.trajectories]
-        assert not any(self.dones)      # 如果所有元素都为False，断言成功，程序继续执行。
+        # Isolated/finished seeds are valid terminal episodes after edge masking.
         # 形式为[1,2,3]的种子节点
         seeds = [self.data[i][0] for i in range(self.bs)]
         # 形式为[[1],[2],[3]], 这里的具体值也是种子节点
@@ -70,11 +73,14 @@ class ExpansionEnv:
         full_new_nodes: List[Optional[int]] = [None for _ in range(self.bs)]
         for i, v in zip(index, new_nodes):
             self.trajectories[i].append(v)
+            if v != 'EOS':
+                self.boundaries[i].update(self.graph.neighbors[v])
+                self.boundaries[i].difference_update(self.trajectories[i])
             if v == 'EOS':
                 self.dones[i] = True
             elif len(self.trajectories[i]) == self.max_size:
                 self.dones[i] = True
-            elif self.graph.outer_boundary(self.trajectories[i]) == 0:
+            elif not self.boundaries[i]:
                 self.dones[i] = True
             else:
                 full_new_nodes[i] = v

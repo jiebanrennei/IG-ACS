@@ -1,0 +1,26 @@
+pyt2)D:\binZhao\IG-ACS>python baseline/CLUHCS/run_raw.py --dataset IMDB --attack all
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[input] IMDB clean target nodes 4500 types [4500, 6827, 2004] positive pairs 202 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_imdb_clean_20261203_152909_718196
+
+[CLUHCS] P=44.37 R=54.78 F1=47.71 Jaccard=32.27 size=1842.5 ARR_union=N/A(valid=0/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_imdb_clean_20261203_152909_718196
+[input] IMDB random-mixed target nodes 4500 types [4500, 6827, 2004] positive pairs 128 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_imdb_random-mixed_20261203_153403_876830
+
+[CLUHCS] P=44.71 R=57.28 F1=49.35 Jaccard=33.47 size=1930.3 ARR_union=59.74(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_imdb_random-mixed_20261203_153403_876830
+[input] IMDB degree-mixed target nodes 4500 types [4500, 6827, 2004] positive pairs 176 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_imdb_degree-mixed_20261203_153911_507762
+
+[CLUHCS] P=44.33 R=58.69 F1=50.39 Jaccard=34.15 size=1981.4 ARR_union=62.07(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_imdb_degree-mixed_20261203_153911_507762
+[input] IMDB metapath-dice target nodes 4500 types [4500, 6827, 2004] positive pairs 130 queries 150
+[run] D:\binZhao\IG-ACS\runs\cluhcs_imdb_metapath-dice_20261203_154425_562031
+
+[CLUHCS] P=43.34 R=56.09 F1=48.46 Jaccard=32.59 size=1920.7 ARR_union=59.29(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\cluhcs_imdb_metapath-dice_20261203_154425_562031
+
+(pyt2)D:\binZhao\IG-ACS>
+(pyt2)D:\binZhao\IG-ACS>

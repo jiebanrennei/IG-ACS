@@ -1,0 +1,55 @@
+{
+  "dataset": "DBLP",
+  "mask": "degree",
+  "source": "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree",
+  "base": "D:\\binZhao\\IG-ACS\\datasets\\dblp",
+  "protocol": "meta-path-only masking; original full heterogeneous relation view retained",
+  "target_nodes": 4057,
+  "type_counts": [
+    4057,
+    14328,
+    7723,
+    20
+  ],
+  "relation_edges": 265694,
+  "search_edges": 4473770,
+  "meta_paths": [
+    "apa.npz",
+    "apcpa.npz",
+    "aptpa.npz"
+  ],
+  "meta_path_nnz": [
+    9607,
+    5000495,
+    7043571
+  ],
+  "pathsim_zero_diagonal": "positive original self-count when available; otherwise unit fallback, only for similarity denominator",
+  "source_sha256": {
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\a_feat.npz": "997876bf8d90d29fdb90bf4801a9909893a9ee5646a85aeca079ce167595ec41",
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\apa.npz": "cced5e47320432464127daf3333cf1dfccb4f96870eac3810459f7d6169af260",
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\apcpa.npz": "b30b36d5af14aca6a99818e4910fd23f5a108bca2e1ea437f88aa0e817b4a7bd",
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\aptpa.npz": "86764d2aa6bd7fdf4dd28ffab5a6beb3351dad6f5e0b41a7d67e08b6c5f27ff6",
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\edges_added.npy": "fdee2f2368bf2af9c942f32cce9d982e48dfc46889bf923e99bc9ac834a4ba46",
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\edges_deleted.npy": "86958b408e688660de2ed6330caec6b410be53152298149754aa53131aad4859",
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\labels.npy": "817efdc3ebb9e96067b8770dad5894b06ecabde2ac95d4b17443985f0439fda7",
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\mask_info.json": "a9d6f18299a94cbbf1089fc53609928b0a9cd9da2562cc4cba771ecd666c3a17",
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\p_feat.npz": "99c3d1836c44cda016f790d1cdbcc76fed729e48b9e2a9332eac145960716d9f",
+    "D:\\binZhao\\IG-ACS\\data\\DBLP_masked\\degree\\t_feat.npz": "462ea84b5eebfd4883910d0d15afff53e960ae8a80d7d62591f86a8d61fb5467",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\a_feat.npz": "997876bf8d90d29fdb90bf4801a9909893a9ee5646a85aeca079ce167595ec41",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\adj.npz": "30ec04c2c39797e0857b18d5f4c45ae6b92408072187441324f6c91be5bd1041",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\apa.npz": "4a22475287d8c41dcc7098d4197f503643d294472adf7cb91c9318b0057a0f68",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\apcpa.npz": "b30b36d5af14aca6a99818e4910fd23f5a108bca2e1ea437f88aa0e817b4a7bd",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\aptpa.npz": "86764d2aa6bd7fdf4dd28ffab5a6beb3351dad6f5e0b41a7d67e08b6c5f27ff6",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\edge2type.pickle": "1ed96936b6e5830a115a281b989214c299bfcc8c67ddbd6b0599b39c70386c12",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\labels.npy": "817efdc3ebb9e96067b8770dad5894b06ecabde2ac95d4b17443985f0439fda7",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\node_types.npy": "a4fda13751620b2843502178dd0ffc666dd871eaac9314a042c1f340f610d41b",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\p_feat.npz": "99c3d1836c44cda016f790d1cdbcc76fed729e48b9e2a9332eac145960716d9f",
+    "D:\\binZhao\\IG-ACS\\datasets\\dblp\\t_feat.npz": "462ea84b5eebfd4883910d0d15afff53e960ae8a80d7d62591f86a8d61fb5467"
+  },
+  "pathsim_denominator_repairs": [
+    0,
+    0,
+    0
+  ],
+  "positive_pairs": 3128880
+}

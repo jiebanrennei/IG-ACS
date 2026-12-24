@@ -1,0 +1,508 @@
+gregation] {'status': 'zero_strength'}
+[ckpt] final checkpoint saved -> D:\binZhao\IG-ACS\runs\acm_clean_20261204_113450_544264\model.pt
+[classification] skipped by request; no classification metrics computed
+[query] 载入固定查询 150 个 <- ./configs/queries/acm_150_seed0.query
+[search-boost] mode=legacy factor=1.5 disabled=False
+[CS-dyn] k=10      P=84.67 R=0.70 F1=1.39 Jaccard=0.70 ARR_union=N/A(valid=0/150)
+[CS-dyn] k=20      P=84.70 R=1.41 F1=2.76 Jaccard=1.40 ARR_union=N/A(valid=0/150)
+[CS-dyn] k=50      P=84.32 R=3.49 F1=6.69 Jaccard=3.48 ARR_union=N/A(valid=0/150)
+[CS-greedy-dyn] w=0.0  P=58.52 R=83.38 F1=67.33 Jaccard=52.41 size=1836.8 ARR_union=N/A(valid=0/150)
+[CS-greedy-dyn] w=0.1  P=60.86 R=81.54 F1=68.29 Jaccard=53.69 size=1723.8 ARR_union=N/A(valid=0/150)
+[CS-greedy-dyn] w=0.2  P=63.44 R=79.11 F1=69.03 Jaccard=54.78 size=1601.6 ARR_union=N/A(valid=0/150)
+[CS-greedy-dyn] w=0.3  P=65.91 R=75.82 F1=69.20 Jaccard=55.46 size=1461.3 ARR_union=N/A(valid=0/150)
+[CS-greedy-dyn] w=0.5  P=72.20 R=67.29 F1=68.40 Jaccard=55.09 size=1174.3 ARR_union=N/A(valid=0/150)
+[CS-greedy-dyn] w=0.7  P=75.79 R=50.98 F1=59.65 Jaccard=46.10 size=803.1 ARR_union=N/A(valid=0/150)
+[CS-greedy-dyn] w=1.0  P=13.14 R=0.02 F1=0.04 Jaccard=0.02 size=1.4 ARR_union=N/A(valid=0/150)
+[search-predictions] log\run_ACM_20261204_113454.log.communities.json
+[timing] 训练时间=266.17s, 测试时间=93.08s, 总运行时间=360.15s (每轮均值=1.331s)
+-----------------
+[done] D:\binZhao\IG-ACS\runs\acm_clean_20261204_113450_544264
+
+
+n/static] step=1 rank=0.05964 val=0.16351 best_step=0
+[clean/static] step=10 rank=0.04778 val=0.16335 best_step=10
+[clean/static] step=20 rank=0.14302 val=0.16323 best_step=20
+[clean/static] step=30 rank=0.12242 val=0.16298 best_step=30
+[clean/static] step=40 rank=0.09465 val=0.16277 best_step=40
+[clean/static] step=50 rank=0.06572 val=0.16259 best_step=50
+[clean/static] step=60 rank=0.09180 val=0.16236 best_step=60
+[clean/static] step=70 rank=0.13428 val=0.16204 best_step=70
+[clean/static] step=80 rank=0.09626 val=0.16194 best_step=80
+[clean/static] step=90 rank=0.05989 val=0.16174 best_step=90
+[clean/static] step=100 rank=0.12982 val=0.16148 best_step=100
+[clean/static] step=110 rank=0.12205 val=0.16122 best_step=110
+[clean/static] step=120 rank=0.04249 val=0.16106 best_step=120
+[clean/static] step=130 rank=0.04249 val=0.16090 best_step=130
+[clean/static] step=140 rank=0.12843 val=0.16075 best_step=140
+[clean/static] step=150 rank=0.04781 val=0.16051 best_step=150
+[clean/static] step=160 rank=0.07095 val=0.16035 best_step=160
+[clean/static] step=170 rank=0.10223 val=0.16010 best_step=170
+[clean/static] step=180 rank=0.06801 val=0.15993 best_step=180
+[clean/static] step=190 rank=0.05876 val=0.15987 best_step=190
+[clean/static] step=200 rank=0.07638 val=0.15978 best_step=200
+[clean/static] step=210 rank=0.12175 val=0.15962 best_step=210
+[clean/static] step=220 rank=0.12571 val=0.15929 best_step=220
+[clean/static] step=230 rank=0.09611 val=0.15911 best_step=230
+[clean/static] step=240 rank=0.09400 val=0.15905 best_step=240
+[clean/static] step=250 rank=0.04253 val=0.15899 best_step=250
+[clean/static] step=260 rank=0.07858 val=0.15879 best_step=260
+[clean/static] step=270 rank=0.07056 val=0.15872 best_step=270
+[clean/static] step=280 rank=0.08374 val=0.15871 best_step=280
+[clean/static] step=290 rank=0.06262 val=0.15851 best_step=290
+[clean/static] step=300 rank=0.09790 val=0.15826 best_step=300
+[clean/static] step=310 rank=0.07438 val=0.15812 best_step=310
+[clean/static] step=320 rank=0.10530 val=0.15791 best_step=320
+[clean/static] step=330 rank=0.09873 val=0.15770 best_step=330
+[clean/static] step=340 rank=0.06512 val=0.15754 best_step=340
+[clean/static] step=350 rank=0.04258 val=0.15734 best_step=350
+[clean/static] step=360 rank=0.09274 val=0.15721 best_step=360
+[clean/static] step=370 rank=0.10257 val=0.15706 best_step=370
+[clean/static] step=380 rank=0.10755 val=0.15688 best_step=380
+[clean/static] step=390 rank=0.06503 val=0.15672 best_step=390
+[clean/static] step=400 rank=0.09817 val=0.15651 best_step=400
+[clean/static] step=410 rank=0.09399 val=0.15630 best_step=410
+[clean/static] step=420 rank=0.07368 val=0.15614 best_step=420
+[clean/static] step=430 rank=0.09033 val=0.15609 best_step=430
+[clean/static] step=440 rank=0.09172 val=0.15594 best_step=440
+[clean/static] step=450 rank=0.13385 val=0.15581 best_step=450
+[clean/static] step=460 rank=0.09174 val=0.15575 best_step=460
+[clean/static] step=470 rank=0.10848 val=0.15569 best_step=470
+[clean/static] step=480 rank=0.06914 val=0.15561 best_step=480
+[clean/static] step=490 rank=0.07039 val=0.15545 best_step=490
+[clean/static] step=500 rank=0.07715 val=0.15537 best_step=500
+[clean/static] step=510 rank=0.09292 val=0.15510 best_step=510
+[clean/static] step=520 rank=0.08200 val=0.15488 best_step=520
+[clean/static] step=530 rank=0.06482 val=0.15477 best_step=530
+[clean/static] step=540 rank=0.06495 val=0.15464 best_step=540
+[clean/static] step=550 rank=0.08974 val=0.15450 best_step=550
+[clean/static] step=560 rank=0.14734 val=0.15435 best_step=560
+[clean/static] step=570 rank=0.07033 val=0.15416 best_step=570
+[clean/static] step=580 rank=0.09839 val=0.15392 best_step=580
+[clean/static] step=590 rank=0.09267 val=0.15380 best_step=590
+[clean/static] step=600 rank=0.09868 val=0.15367 best_step=600
+[clean/static] step=610 rank=0.14665 val=0.15356 best_step=610
+[clean/static] step=620 rank=0.11513 val=0.15332 best_step=620
+[clean/static] step=630 rank=0.09598 val=0.15316 best_step=630
+[clean/static] step=640 rank=0.04806 val=0.15302 best_step=640
+[clean/static] step=650 rank=0.08711 val=0.15285 best_step=650
+[clean/static] step=660 rank=0.07344 val=0.15275 best_step=660
+[clean/static] step=670 rank=0.07817 val=0.15272 best_step=670
+[clean/static] step=680 rank=0.09479 val=0.15259 best_step=680
+[clean/static] step=690 rank=0.08254 val=0.15245 best_step=690
+[clean/static] step=700 rank=0.04284 val=0.15233 best_step=700
+[clean/static] step=710 rank=0.10722 val=0.15210 best_step=710
+[clean/static] step=720 rank=0.07489 val=0.15187 best_step=720
+[clean/static] step=730 rank=0.09532 val=0.15170 best_step=730
+[clean/static] step=740 rank=0.09730 val=0.15158 best_step=740
+[clean/static] step=750 rank=0.07817 val=0.15144 best_step=750
+[clean/static] step=760 rank=0.10134 val=0.15133 best_step=760
+[clean/static] step=770 rank=0.08285 val=0.15131 best_step=770
+[clean/static] step=780 rank=0.09924 val=0.15127 best_step=780
+[clean/static] step=790 rank=0.08232 val=0.15105 best_step=790
+[clean/static] step=800 rank=0.09704 val=0.15086 best_step=800
+[clean/static] step=810 rank=0.12095 val=0.15071 best_step=810
+[clean/static] step=820 rank=0.06855 val=0.15058 best_step=820
+[clean/static] step=830 rank=0.08226 val=0.15053 best_step=830
+[clean/static] step=840 rank=0.06332 val=0.15051 best_step=840
+[clean/static] step=850 rank=0.09831 val=0.15044 best_step=850
+[clean/static] step=860 rank=0.05501 val=0.15038 best_step=860
+[clean/static] step=870 rank=0.07028 val=0.15029 best_step=870
+[clean/static] step=880 rank=0.07463 val=0.15014 best_step=880
+[clean/static] step=890 rank=0.06369 val=0.14992 best_step=890
+[clean/static] step=900 rank=0.07816 val=0.14984 best_step=900
+[clean/static] step=910 rank=0.06863 val=0.14963 best_step=910
+[clean/static] step=920 rank=0.12094 val=0.14941 best_step=920
+[clean/static] step=930 rank=0.09439 val=0.14931 best_step=930
+[clean/static] step=940 rank=0.10714 val=0.14923 best_step=940
+[clean/static] step=950 rank=0.09074 val=0.14914 best_step=950
+[clean/static] step=960 rank=0.10145 val=0.14912 best_step=960
+[clean/static] step=970 rank=0.07324 val=0.14906 best_step=970
+[clean/static] step=980 rank=0.08780 val=0.14904 best_step=980
+[clean/static] step=990 rank=0.13445 val=0.14895 best_step=990
+[clean/static] step=1000 rank=0.26154 val=0.14887 best_step=1000
+[eval static_extended] 10/150 6.3s
+[eval static_extended] 20/150 12.6s
+[eval static_extended] 30/150 19.0s
+[eval static_extended] 40/150 26.0s
+[eval static_extended] 50/150 32.3s
+[eval static_extended] 60/150 39.0s
+[eval static_extended] 70/150 45.5s
+[eval static_extended] 80/150 51.2s
+[eval static_extended] 90/150 57.4s
+[eval static_extended] 100/150 63.4s
+[eval static_extended] 110/150 69.2s
+[eval static_extended] 120/150 75.4s
+[eval static_extended] 130/150 81.7s
+[eval static_extended] 140/150 87.2s
+[eval static_extended] 150/150 93.6s
+[static_extended] w=0.1 P=57.47 R=83.71 F1=67.49 J=52.90 size=1500.2 AP=74.62
+[static_extended] w=0.3 P=65.76 R=75.48 F1=69.56 J=55.92 size=1184.2 AP=74.62
+[static_extended] w=0.5 P=71.09 R=57.10 F1=62.33 J=49.13 size=782.4 AP=74.62
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[random-mixed/static] step=1 rank=0.05307 val=0.18194 best_step=0
+[random-mixed/static] step=10 rank=0.14816 val=0.18178 best_step=10
+[random-mixed/static] step=20 rank=0.14952 val=0.18122 best_step=20
+[random-mixed/static] step=30 rank=0.10795 val=0.18073 best_step=30
+[random-mixed/static] step=40 rank=0.09106 val=0.18030 best_step=40
+[random-mixed/static] step=50 rank=0.09853 val=0.18003 best_step=50
+[random-mixed/static] step=60 rank=0.10824 val=0.17973 best_step=60
+[random-mixed/static] step=70 rank=0.09987 val=0.17933 best_step=70
+[random-mixed/static] step=80 rank=0.09388 val=0.17893 best_step=80
+[random-mixed/static] step=90 rank=0.06884 val=0.17848 best_step=90
+[random-mixed/static] step=100 rank=0.11164 val=0.17817 best_step=100
+[random-mixed/static] step=110 rank=0.10688 val=0.17761 best_step=110
+[random-mixed/static] step=120 rank=0.03773 val=0.17725 best_step=120
+[random-mixed/static] step=130 rank=0.03769 val=0.17692 best_step=130
+[random-mixed/static] step=140 rank=0.11057 val=0.17650 best_step=140
+[random-mixed/static] step=150 rank=0.14540 val=0.17597 best_step=150
+[random-mixed/static] step=160 rank=0.07311 val=0.17557 best_step=160
+[random-mixed/static] step=170 rank=0.07137 val=0.17528 best_step=170
+[random-mixed/static] step=180 rank=0.10036 val=0.17496 best_step=180
+[random-mixed/static] step=190 rank=0.05285 val=0.17462 best_step=190
+[random-mixed/static] step=200 rank=0.09764 val=0.17424 best_step=200
+[random-mixed/static] step=210 rank=0.10557 val=0.17379 best_step=210
+[random-mixed/static] step=220 rank=0.10835 val=0.17328 best_step=220
+[random-mixed/static] step=230 rank=0.09309 val=0.17293 best_step=230
+[random-mixed/static] step=240 rank=0.09511 val=0.17267 best_step=240
+[random-mixed/static] step=250 rank=0.03721 val=0.17233 best_step=250
+[random-mixed/static] step=260 rank=0.09810 val=0.17192 best_step=260
+[random-mixed/static] step=270 rank=0.05394 val=0.17151 best_step=270
+[random-mixed/static] step=280 rank=0.12490 val=0.17122 best_step=280
+[random-mixed/static] step=290 rank=0.19014 val=0.17085 best_step=290
+[random-mixed/static] step=300 rank=0.10393 val=0.17042 best_step=300
+[random-mixed/static] step=310 rank=0.07131 val=0.17012 best_step=310
+[random-mixed/static] step=320 rank=0.08348 val=0.16973 best_step=320
+[random-mixed/static] step=330 rank=0.07086 val=0.16925 best_step=330
+[random-mixed/static] step=340 rank=0.09435 val=0.16878 best_step=340
+[random-mixed/static] step=350 rank=0.03682 val=0.16841 best_step=350
+[random-mixed/static] step=360 rank=0.09336 val=0.16806 best_step=360
+[random-mixed/static] step=370 rank=0.08824 val=0.16777 best_step=370
+[random-mixed/static] step=380 rank=0.09574 val=0.16750 best_step=380
+[random-mixed/static] step=390 rank=0.09384 val=0.16720 best_step=390
+[random-mixed/static] step=400 rank=0.10403 val=0.16693 best_step=400
+[random-mixed/static] step=410 rank=0.14758 val=0.16673 best_step=410
+[random-mixed/static] step=420 rank=0.11425 val=0.16641 best_step=420
+[random-mixed/static] step=430 rank=0.08487 val=0.16599 best_step=430
+[random-mixed/static] step=440 rank=0.06104 val=0.16550 best_step=440
+[random-mixed/static] step=450 rank=0.09532 val=0.16519 best_step=450
+[random-mixed/static] step=460 rank=0.09215 val=0.16494 best_step=460
+[random-mixed/static] step=470 rank=0.13049 val=0.16471 best_step=470
+[random-mixed/static] step=480 rank=0.07685 val=0.16451 best_step=480
+[random-mixed/static] step=490 rank=0.05366 val=0.16421 best_step=490
+[random-mixed/static] step=500 rank=0.03500 val=0.16384 best_step=500
+[random-mixed/static] step=510 rank=0.09113 val=0.16341 best_step=510
+[random-mixed/static] step=520 rank=0.12008 val=0.16296 best_step=520
+[random-mixed/static] step=530 rank=0.09253 val=0.16266 best_step=530
+[random-mixed/static] step=540 rank=0.09758 val=0.16233 best_step=540
+[random-mixed/static] step=550 rank=0.08045 val=0.16203 best_step=550
+[random-mixed/static] step=560 rank=0.11203 val=0.16159 best_step=560
+[random-mixed/static] step=570 rank=0.05626 val=0.16127 best_step=570
+[random-mixed/static] step=580 rank=0.06835 val=0.16105 best_step=580
+[random-mixed/static] step=590 rank=0.09132 val=0.16081 best_step=590
+[random-mixed/static] step=600 rank=0.10440 val=0.16066 best_step=600
+[random-mixed/static] step=610 rank=0.11122 val=0.16042 best_step=610
+[random-mixed/static] step=620 rank=0.11941 val=0.16014 best_step=620
+[random-mixed/static] step=630 rank=0.09166 val=0.15986 best_step=630
+[random-mixed/static] step=640 rank=0.13957 val=0.15951 best_step=640
+[random-mixed/static] step=650 rank=0.10280 val=0.15913 best_step=650
+[random-mixed/static] step=660 rank=0.11095 val=0.15883 best_step=660
+[random-mixed/static] step=670 rank=0.09756 val=0.15854 best_step=670
+[random-mixed/static] step=680 rank=0.07672 val=0.15823 best_step=680
+[random-mixed/static] step=690 rank=0.12035 val=0.15790 best_step=690
+[random-mixed/static] step=700 rank=0.03570 val=0.15773 best_step=700
+[random-mixed/static] step=710 rank=0.08650 val=0.15745 best_step=710
+[random-mixed/static] step=720 rank=0.09624 val=0.15717 best_step=720
+[random-mixed/static] step=730 rank=0.07102 val=0.15701 best_step=730
+[random-mixed/static] step=740 rank=0.06754 val=0.15681 best_step=740
+[random-mixed/static] step=750 rank=0.09757 val=0.15662 best_step=750
+[random-mixed/static] step=760 rank=0.07927 val=0.15625 best_step=760
+[random-mixed/static] step=770 rank=0.12050 val=0.15603 best_step=770
+[random-mixed/static] step=780 rank=0.10491 val=0.15575 best_step=780
+[random-mixed/static] step=790 rank=0.06394 val=0.15549 best_step=790
+[random-mixed/static] step=800 rank=0.06727 val=0.15531 best_step=800
+[random-mixed/static] step=810 rank=0.09939 val=0.15510 best_step=810
+[random-mixed/static] step=820 rank=0.07710 val=0.15485 best_step=820
+[random-mixed/static] step=830 rank=0.07653 val=0.15460 best_step=830
+[random-mixed/static] step=840 rank=0.09671 val=0.15443 best_step=840
+[random-mixed/static] step=850 rank=0.08259 val=0.15418 best_step=850
+[random-mixed/static] step=860 rank=0.06215 val=0.15399 best_step=860
+[random-mixed/static] step=870 rank=0.06717 val=0.15383 best_step=870
+[random-mixed/static] step=880 rank=0.03666 val=0.15373 best_step=880
+[random-mixed/static] step=890 rank=0.14969 val=0.15351 best_step=890
+[random-mixed/static] step=900 rank=0.09763 val=0.15329 best_step=900
+[random-mixed/static] step=910 rank=0.07419 val=0.15314 best_step=910
+[random-mixed/static] step=920 rank=0.09871 val=0.15303 best_step=920
+[random-mixed/static] step=930 rank=0.07205 val=0.15286 best_step=930
+[random-mixed/static] step=940 rank=0.08209 val=0.15265 best_step=940
+[random-mixed/static] step=950 rank=0.05507 val=0.15237 best_step=950
+[random-mixed/static] step=960 rank=0.11193 val=0.15211 best_step=960
+[random-mixed/static] step=970 rank=0.10854 val=0.15187 best_step=970
+[random-mixed/static] step=980 rank=0.08735 val=0.15163 best_step=980
+[random-mixed/static] step=990 rank=0.09177 val=0.15146 best_step=990
+[random-mixed/static] step=1000 rank=0.25085 val=0.15127 best_step=1000
+[eval static_extended] 10/150 6.6s
+[eval static_extended] 20/150 13.4s
+[eval static_extended] 30/150 20.3s
+[eval static_extended] 40/150 27.3s
+[eval static_extended] 50/150 34.2s
+[eval static_extended] 60/150 40.8s
+[eval static_extended] 70/150 47.6s
+[eval static_extended] 80/150 53.9s
+[eval static_extended] 90/150 60.5s
+[eval static_extended] 100/150 66.6s
+[eval static_extended] 110/150 72.6s
+[eval static_extended] 120/150 78.7s
+[eval static_extended] 130/150 85.2s
+[eval static_extended] 140/150 90.0s
+[eval static_extended] 150/150 96.7s
+[static_extended] w=0.1 P=55.76 R=80.96 F1=65.35 J=50.90 size=1501.8 AP=72.10
+[static_extended] w=0.3 P=63.56 R=73.37 F1=67.39 J=53.84 size=1198.0 AP=72.10
+[static_extended] w=0.5 P=66.78 R=54.45 F1=59.12 J=46.61 size=760.8 AP=72.10
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[degree-mixed/static] step=1 rank=0.07593 val=0.18422 best_step=0
+[degree-mixed/static] step=10 rank=0.04958 val=0.18386 best_step=10
+[degree-mixed/static] step=20 rank=0.09855 val=0.18342 best_step=20
+[degree-mixed/static] step=30 rank=0.07756 val=0.18277 best_step=30
+[degree-mixed/static] step=40 rank=0.06983 val=0.18224 best_step=40
+[degree-mixed/static] step=50 rank=0.09801 val=0.18185 best_step=50
+[degree-mixed/static] step=60 rank=0.09994 val=0.18145 best_step=60
+[degree-mixed/static] step=70 rank=0.05262 val=0.18099 best_step=70
+[degree-mixed/static] step=80 rank=0.08494 val=0.18060 best_step=80
+[degree-mixed/static] step=90 rank=0.06642 val=0.18012 best_step=90
+[degree-mixed/static] step=100 rank=0.11165 val=0.17964 best_step=100
+[degree-mixed/static] step=110 rank=0.07785 val=0.17910 best_step=110
+[degree-mixed/static] step=120 rank=0.05074 val=0.17863 best_step=120
+[degree-mixed/static] step=130 rank=0.05068 val=0.17818 best_step=130
+[degree-mixed/static] step=140 rank=0.10989 val=0.17779 best_step=140
+[degree-mixed/static] step=150 rank=0.05045 val=0.17725 best_step=150
+[degree-mixed/static] step=160 rank=0.04870 val=0.17682 best_step=160
+[degree-mixed/static] step=170 rank=0.07262 val=0.17630 best_step=170
+[degree-mixed/static] step=180 rank=0.08306 val=0.17590 best_step=180
+[degree-mixed/static] step=190 rank=0.07578 val=0.17558 best_step=190
+[degree-mixed/static] step=200 rank=0.07558 val=0.17524 best_step=200
+[degree-mixed/static] step=210 rank=0.07833 val=0.17487 best_step=210
+[degree-mixed/static] step=220 rank=0.10675 val=0.17436 best_step=220
+[degree-mixed/static] step=230 rank=0.08488 val=0.17389 best_step=230
+[degree-mixed/static] step=240 rank=0.10762 val=0.17361 best_step=240
+[degree-mixed/static] step=250 rank=0.05001 val=0.17320 best_step=250
+[degree-mixed/static] step=260 rank=0.07100 val=0.17274 best_step=260
+[degree-mixed/static] step=270 rank=0.06614 val=0.17235 best_step=270
+[degree-mixed/static] step=280 rank=0.08848 val=0.17199 best_step=280
+[degree-mixed/static] step=290 rank=0.08464 val=0.17156 best_step=290
+[degree-mixed/static] step=300 rank=0.07994 val=0.17110 best_step=300
+[degree-mixed/static] step=310 rank=0.07982 val=0.17070 best_step=310
+[degree-mixed/static] step=320 rank=0.14787 val=0.17030 best_step=320
+[degree-mixed/static] step=330 rank=0.12434 val=0.16983 best_step=330
+[degree-mixed/static] step=340 rank=0.09475 val=0.16939 best_step=340
+[degree-mixed/static] step=350 rank=0.04948 val=0.16906 best_step=350
+[degree-mixed/static] step=360 rank=0.10589 val=0.16876 best_step=360
+[degree-mixed/static] step=370 rank=0.16726 val=0.16840 best_step=370
+[degree-mixed/static] step=380 rank=0.07551 val=0.16795 best_step=380
+[degree-mixed/static] step=390 rank=0.09429 val=0.16752 best_step=390
+[degree-mixed/static] step=400 rank=0.07986 val=0.16706 best_step=400
+[degree-mixed/static] step=410 rank=0.09316 val=0.16665 best_step=410
+[degree-mixed/static] step=420 rank=0.08736 val=0.16632 best_step=420
+[degree-mixed/static] step=430 rank=0.11694 val=0.16613 best_step=430
+[degree-mixed/static] step=440 rank=0.07511 val=0.16583 best_step=440
+[degree-mixed/static] step=450 rank=0.05509 val=0.16547 best_step=450
+[degree-mixed/static] step=460 rank=0.10452 val=0.16511 best_step=460
+[degree-mixed/static] step=470 rank=0.09344 val=0.16476 best_step=470
+[degree-mixed/static] step=480 rank=0.06274 val=0.16446 best_step=480
+[degree-mixed/static] step=490 rank=0.06542 val=0.16412 best_step=490
+[degree-mixed/static] step=500 rank=0.05288 val=0.16380 best_step=500
+[degree-mixed/static] step=510 rank=0.06809 val=0.16339 best_step=510
+[degree-mixed/static] step=520 rank=0.06945 val=0.16307 best_step=520
+[degree-mixed/static] step=530 rank=0.09318 val=0.16274 best_step=530
+[degree-mixed/static] step=540 rank=0.07949 val=0.16244 best_step=540
+[degree-mixed/static] step=550 rank=0.11598 val=0.16219 best_step=550
+[degree-mixed/static] step=560 rank=0.08839 val=0.16187 best_step=560
+[degree-mixed/static] step=570 rank=0.07743 val=0.16146 best_step=570
+[degree-mixed/static] step=580 rank=0.07006 val=0.16106 best_step=580
+[degree-mixed/static] step=590 rank=0.06796 val=0.16075 best_step=590
+[degree-mixed/static] step=600 rank=0.07991 val=0.16052 best_step=600
+[degree-mixed/static] step=610 rank=0.08740 val=0.16027 best_step=610
+[degree-mixed/static] step=620 rank=0.11084 val=0.15989 best_step=620
+[degree-mixed/static] step=630 rank=0.08525 val=0.15955 best_step=630
+[degree-mixed/static] step=640 rank=0.05361 val=0.15921 best_step=640
+[degree-mixed/static] step=650 rank=0.07603 val=0.15898 best_step=650
+[degree-mixed/static] step=660 rank=0.08683 val=0.15872 best_step=660
+[degree-mixed/static] step=670 rank=0.06578 val=0.15850 best_step=670
+[degree-mixed/static] step=680 rank=0.06062 val=0.15824 best_step=680
+[degree-mixed/static] step=690 rank=0.06938 val=0.15794 best_step=690
+[degree-mixed/static] step=700 rank=0.04812 val=0.15766 best_step=700
+[degree-mixed/static] step=710 rank=0.07266 val=0.15731 best_step=710
+[degree-mixed/static] step=720 rank=0.06969 val=0.15700 best_step=720
+[degree-mixed/static] step=730 rank=0.11839 val=0.15676 best_step=730
+[degree-mixed/static] step=740 rank=0.06943 val=0.15642 best_step=740
+[degree-mixed/static] step=750 rank=0.06500 val=0.15615 best_step=750
+[degree-mixed/static] step=760 rank=0.15416 val=0.15591 best_step=760
+[degree-mixed/static] step=770 rank=0.06937 val=0.15577 best_step=770
+[degree-mixed/static] step=780 rank=0.08015 val=0.15558 best_step=780
+[degree-mixed/static] step=790 rank=0.08584 val=0.15531 best_step=790
+[degree-mixed/static] step=800 rank=0.06924 val=0.15507 best_step=800
+[degree-mixed/static] step=810 rank=0.08267 val=0.15477 best_step=810
+[degree-mixed/static] step=820 rank=0.06864 val=0.15453 best_step=820
+[degree-mixed/static] step=830 rank=0.08404 val=0.15435 best_step=830
+[degree-mixed/static] step=840 rank=0.07832 val=0.15419 best_step=840
+[degree-mixed/static] step=850 rank=0.13317 val=0.15395 best_step=850
+[degree-mixed/static] step=860 rank=0.06376 val=0.15374 best_step=860
+[degree-mixed/static] step=870 rank=0.07813 val=0.15360 best_step=870
+[degree-mixed/static] step=880 rank=0.04815 val=0.15341 best_step=880
+[degree-mixed/static] step=890 rank=0.06885 val=0.15314 best_step=890
+[degree-mixed/static] step=900 rank=0.06376 val=0.15293 best_step=900
+[degree-mixed/static] step=910 rank=0.03867 val=0.15272 best_step=910
+[degree-mixed/static] step=920 rank=0.08344 val=0.15257 best_step=920
+[degree-mixed/static] step=930 rank=0.05775 val=0.15243 best_step=930
+[degree-mixed/static] step=940 rank=0.07128 val=0.15225 best_step=940
+[degree-mixed/static] step=950 rank=0.06920 val=0.15201 best_step=950
+[degree-mixed/static] step=960 rank=0.11987 val=0.15175 best_step=960
+[degree-mixed/static] step=970 rank=0.08645 val=0.15151 best_step=970
+[degree-mixed/static] step=980 rank=0.09950 val=0.15134 best_step=980
+[degree-mixed/static] step=990 rank=0.05870 val=0.15114 best_step=990
+[degree-mixed/static] step=1000 rank=0.14561 val=0.15101 best_step=1000
+[eval static_extended] 10/150 6.4s
+[eval static_extended] 20/150 13.1s
+[eval static_extended] 30/150 19.7s
+[eval static_extended] 40/150 26.8s
+[eval static_extended] 50/150 33.4s
+[eval static_extended] 60/150 40.3s
+[eval static_extended] 70/150 47.2s
+[eval static_extended] 80/150 53.6s
+[eval static_extended] 90/150 60.1s
+[eval static_extended] 100/150 66.4s
+[eval static_extended] 110/150 72.4s
+[eval static_extended] 120/150 79.0s
+[eval static_extended] 130/150 85.6s
+[eval static_extended] 140/150 91.1s
+[eval static_extended] 150/150 97.4s
+[static_extended] w=0.1 P=54.43 R=79.20 F1=63.80 J=48.99 size=1508.2 AP=69.35
+[static_extended] w=0.3 P=61.72 R=70.25 F1=64.82 J=50.70 size=1183.4 AP=69.35
+[static_extended] w=0.5 P=66.58 R=51.70 F1=56.74 J=43.49 size=738.4 AP=69.35
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[metapath-dice/static] step=1 rank=0.08318 val=0.20189 best_step=1
+[metapath-dice/static] step=10 rank=0.06359 val=0.20142 best_step=10
+[metapath-dice/static] step=20 rank=0.11443 val=0.20081 best_step=20
+[metapath-dice/static] step=30 rank=0.08325 val=0.20024 best_step=30
+[metapath-dice/static] step=40 rank=0.08134 val=0.19983 best_step=40
+[metapath-dice/static] step=50 rank=0.06527 val=0.19941 best_step=50
+[metapath-dice/static] step=60 rank=0.10535 val=0.19899 best_step=60
+[metapath-dice/static] step=70 rank=0.06860 val=0.19845 best_step=70
+[metapath-dice/static] step=80 rank=0.09798 val=0.19806 best_step=80
+[metapath-dice/static] step=90 rank=0.09647 val=0.19771 best_step=90
+[metapath-dice/static] step=100 rank=0.11800 val=0.19722 best_step=100
+[metapath-dice/static] step=110 rank=0.08285 val=0.19651 best_step=110
+[metapath-dice/static] step=120 rank=0.12149 val=0.19593 best_step=120
+[metapath-dice/static] step=130 rank=0.12118 val=0.19531 best_step=130
+[metapath-dice/static] step=140 rank=0.11606 val=0.19474 best_step=140
+[metapath-dice/static] step=150 rank=0.06374 val=0.19409 best_step=150
+[metapath-dice/static] step=160 rank=0.06380 val=0.19352 best_step=160
+[metapath-dice/static] step=170 rank=0.09308 val=0.19300 best_step=170
+[metapath-dice/static] step=180 rank=0.10282 val=0.19254 best_step=180
+[metapath-dice/static] step=190 rank=0.08032 val=0.19220 best_step=190
+[metapath-dice/static] step=200 rank=0.09123 val=0.19180 best_step=200
+[metapath-dice/static] step=210 rank=0.08243 val=0.19118 best_step=210
+[metapath-dice/static] step=220 rank=0.11270 val=0.19048 best_step=220
+[metapath-dice/static] step=230 rank=0.09853 val=0.18992 best_step=230
+[metapath-dice/static] step=240 rank=0.09105 val=0.18952 best_step=240
+[metapath-dice/static] step=250 rank=0.11817 val=0.18925 best_step=250
+[metapath-dice/static] step=260 rank=0.06930 val=0.18891 best_step=260
+[metapath-dice/static] step=270 rank=0.07349 val=0.18859 best_step=270
+[metapath-dice/static] step=280 rank=0.11176 val=0.18833 best_step=280
+[metapath-dice/static] step=290 rank=0.10410 val=0.18797 best_step=290
+[metapath-dice/static] step=300 rank=0.07575 val=0.18741 best_step=300
+[metapath-dice/static] step=310 rank=0.06441 val=0.18692 best_step=310
+[metapath-dice/static] step=320 rank=0.12551 val=0.18643 best_step=320
+[metapath-dice/static] step=330 rank=0.11337 val=0.18592 best_step=330
+[metapath-dice/static] step=340 rank=0.06540 val=0.18553 best_step=340
+[metapath-dice/static] step=350 rank=0.11615 val=0.18519 best_step=350
+[metapath-dice/static] step=360 rank=0.08928 val=0.18479 best_step=360
+[metapath-dice/static] step=370 rank=0.09068 val=0.18433 best_step=370
+[metapath-dice/static] step=380 rank=0.07612 val=0.18380 best_step=380
+[metapath-dice/static] step=390 rank=0.06551 val=0.18335 best_step=390
+[metapath-dice/static] step=400 rank=0.07647 val=0.18297 best_step=400
+[metapath-dice/static] step=410 rank=0.12447 val=0.18266 best_step=410
+[metapath-dice/static] step=420 rank=0.06508 val=0.18235 best_step=420
+[metapath-dice/static] step=430 rank=0.14401 val=0.18200 best_step=430
+[metapath-dice/static] step=440 rank=0.09679 val=0.18150 best_step=440
+[metapath-dice/static] step=450 rank=0.05912 val=0.18109 best_step=450
+[metapath-dice/static] step=460 rank=0.08788 val=0.18080 best_step=460
+[metapath-dice/static] step=470 rank=0.09359 val=0.18044 best_step=470
+[metapath-dice/static] step=480 rank=0.05538 val=0.18004 best_step=480
+[metapath-dice/static] step=490 rank=0.07187 val=0.17965 best_step=490
+[metapath-dice/static] step=500 rank=0.08719 val=0.17932 best_step=500
+[metapath-dice/static] step=510 rank=0.08196 val=0.17893 best_step=510
+[metapath-dice/static] step=520 rank=0.06590 val=0.17859 best_step=520
+[metapath-dice/static] step=530 rank=0.06580 val=0.17828 best_step=530
+[metapath-dice/static] step=540 rank=0.09678 val=0.17793 best_step=540
+[metapath-dice/static] step=550 rank=0.13911 val=0.17750 best_step=550
+[metapath-dice/static] step=560 rank=0.10919 val=0.17706 best_step=560
+[metapath-dice/static] step=570 rank=0.07403 val=0.17666 best_step=570
+[metapath-dice/static] step=580 rank=0.08892 val=0.17643 best_step=580
+[metapath-dice/static] step=590 rank=0.08219 val=0.17615 best_step=590
+[metapath-dice/static] step=600 rank=0.07784 val=0.17597 best_step=600
+[metapath-dice/static] step=610 rank=0.10816 val=0.17576 best_step=610
+[metapath-dice/static] step=620 rank=0.10831 val=0.17537 best_step=620
+[metapath-dice/static] step=630 rank=0.10042 val=0.17501 best_step=630
+[metapath-dice/static] step=640 rank=0.06473 val=0.17471 best_step=640
+[metapath-dice/static] step=650 rank=0.11987 val=0.17443 best_step=650
+[metapath-dice/static] step=660 rank=0.06316 val=0.17425 best_step=660
+[metapath-dice/static] step=670 rank=0.06778 val=0.17403 best_step=670
+[metapath-dice/static] step=680 rank=0.12196 val=0.17370 best_step=680
+[metapath-dice/static] step=690 rank=0.06557 val=0.17338 best_step=690
+[metapath-dice/static] step=700 rank=0.11001 val=0.17312 best_step=700
+[metapath-dice/static] step=710 rank=0.07512 val=0.17270 best_step=710
+[metapath-dice/static] step=720 rank=0.08700 val=0.17232 best_step=720
+[metapath-dice/static] step=730 rank=0.10659 val=0.17209 best_step=730
+[metapath-dice/static] step=740 rank=0.08788 val=0.17194 best_step=740
+[metapath-dice/static] step=750 rank=0.06762 val=0.17167 best_step=750
+[metapath-dice/static] step=760 rank=0.08139 val=0.17143 best_step=760
+[metapath-dice/static] step=770 rank=0.06545 val=0.17119 best_step=770
+[metapath-dice/static] step=780 rank=0.07908 val=0.17095 best_step=780
+[metapath-dice/static] step=790 rank=0.09584 val=0.17069 best_step=790
+[metapath-dice/static] step=800 rank=0.08755 val=0.17042 best_step=800
+[metapath-dice/static] step=810 rank=0.08225 val=0.17020 best_step=810
+[metapath-dice/static] step=820 rank=0.08736 val=0.16999 best_step=820
+[metapath-dice/static] step=830 rank=0.07215 val=0.16981 best_step=830
+[metapath-dice/static] step=840 rank=0.09400 val=0.16956 best_step=840
+[metapath-dice/static] step=850 rank=0.11897 val=0.16932 best_step=850
+[metapath-dice/static] step=860 rank=0.09132 val=0.16919 best_step=860
+[metapath-dice/static] step=870 rank=0.05873 val=0.16901 best_step=870
+[metapath-dice/static] step=880 rank=0.08051 val=0.16882 best_step=880
+[metapath-dice/static] step=890 rank=0.08773 val=0.16846 best_step=890
+[metapath-dice/static] step=900 rank=0.06741 val=0.16828 best_step=900
+[metapath-dice/static] step=910 rank=0.05538 val=0.16805 best_step=910
+[metapath-dice/static] step=920 rank=0.08247 val=0.16791 best_step=920
+[metapath-dice/static] step=930 rank=0.12031 val=0.16781 best_step=930
+[metapath-dice/static] step=940 rank=0.07475 val=0.16766 best_step=940
+[metapath-dice/static] step=950 rank=0.08964 val=0.16748 best_step=950
+[metapath-dice/static] step=960 rank=0.08419 val=0.16724 best_step=960
+[metapath-dice/static] step=970 rank=0.06143 val=0.16700 best_step=970
+[metapath-dice/static] step=980 rank=0.08303 val=0.16685 best_step=980
+[metapath-dice/static] step=990 rank=0.05097 val=0.16668 best_step=990
+[metapath-dice/static] step=1000 rank=0.17177 val=0.16650 best_step=1000
+[eval static_extended] 10/150 7.1s
+[eval static_extended] 20/150 14.1s
+[eval static_extended] 30/150 20.7s
+[eval static_extended] 40/150 27.6s
+[eval static_extended] 50/150 34.9s
+[eval static_extended] 60/150 42.5s
+[eval static_extended] 70/150 49.7s
+[eval static_extended] 80/150 56.7s
+[eval static_extended] 90/150 63.6s
+[eval static_extended] 100/150 70.3s
+[eval static_extended] 110/150 76.9s
+[eval static_extended] 120/150 83.7s
+[eval static_extended] 130/150 90.1s
+[eval static_extended] 140/150 95.9s
+[eval static_extended] 150/150 102.5s
+[static_extended] w=0.1 P=49.82 R=74.55 F1=59.08 J=43.95 size=1527.2 AP=63.96
+[static_extended] w=0.3 P=56.61 R=65.96 F1=60.18 J=45.65 size=1199.2 AP=63.96
+[static_extended] w=0.5 P=60.82 R=48.60 F1=53.37 J=40.01 size=740.1 AP=63.96
+[aggregate] {"result": {"F1": 65.48599104521358, "AP": 70.00802303791995}, "baselines": {"equal": {"F1": 62.96814548420538, "AP": 66.85202975412186}, "static": {"F1": 63.75364614700752, "AP": 67.81538768263268}, "query": {"F1": 64.88596352345695, "AP": 69.76225373919536}}}
+[done] D:\binZhao\IG-ACS\runs\refine_fusion_static_20261206_184212_303524
+
+(pyt2)D:\binZhao\IG-ACS>
+(pyt2)D:\binZhao\IG-ACS>

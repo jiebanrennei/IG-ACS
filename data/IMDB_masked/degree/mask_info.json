@@ -1,0 +1,11 @@
+{
+  "dataset": "IMDB",
+  "mask_name": "degree",
+  "num_nodes": 4500,
+  "num_edges_original": 71561,
+  "num_edges_masked": 62692,
+  "num_edges_deleted": 8869,
+  "num_edges_added": 0,
+  "S_plus": null,
+  "S_plus_size": 0
+}

@@ -1,0 +1,11 @@
+{
+  "dataset": "ACM",
+  "mask_name": "random",
+  "num_nodes": 4019,
+  "num_edges_original": 28926,
+  "num_edges_masked": 18842,
+  "num_edges_deleted": 8075,
+  "num_edges_added": 0,
+  "S_plus": null,
+  "S_plus_size": 0
+}

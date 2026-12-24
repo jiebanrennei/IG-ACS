@@ -1,0 +1,144 @@
+{
+  "schema": "raw-relations-strategies-v3",
+  "dataset": "DBLP",
+  "seed": 42,
+  "numpy_version": "1.26.4",
+  "perturbed_relations": [],
+  "raw_relations": {
+    "pa": {
+      "local_id_types": [
+        1,
+        0
+      ],
+      "original_edges": 19645,
+      "deleted": 0,
+      "added": 0,
+      "actual_each_ratio": 0.0,
+      "rng_stream_id": 3726704354,
+      "policy": "clean",
+      "evaluation_file": "evaluation/raw_pa_changes.npz"
+    },
+    "pc": {
+      "local_id_types": [
+        1,
+        3
+      ],
+      "original_edges": 14328,
+      "deleted": 0,
+      "added": 0,
+      "actual_each_ratio": 0.0,
+      "rng_stream_id": 3107491727,
+      "policy": "clean",
+      "evaluation_file": "evaluation/raw_pc_changes.npz"
+    },
+    "pt": {
+      "local_id_types": [
+        1,
+        2
+      ],
+      "original_edges": 85810,
+      "deleted": 0,
+      "added": 0,
+      "actual_each_ratio": 0.0,
+      "rng_stream_id": 1736173356,
+      "policy": "clean",
+      "evaluation_file": "evaluation/raw_pt_changes.npz"
+    }
+  },
+  "raw_num_edges_original": 119783,
+  "raw_num_edges_deleted": 0,
+  "raw_num_edges_added": 0,
+  "requested_delete_ratio": 0.0,
+  "requested_add_ratio": 0.0,
+  "actual_each_ratio": 0.0,
+  "budget": "zero edits",
+  "sampling": "clean copy",
+  "features": "fixed observed attributes copied unchanged; no feature perturbation or recomputation",
+  "source": "D:\\binZhao\\IG-ACS\\datasets\\dblp",
+  "source_sha256": {
+    "a_feat.npz": "997876bf8d90d29fdb90bf4801a9909893a9ee5646a85aeca079ce167595ec41",
+    "labels.npy": "817efdc3ebb9e96067b8770dad5894b06ecabde2ac95d4b17443985f0439fda7",
+    "node_types.npy": "a4fda13751620b2843502178dd0ffc666dd871eaac9314a042c1f340f610d41b",
+    "p_feat.npz": "99c3d1836c44cda016f790d1cdbcc76fed729e48b9e2a9332eac145960716d9f",
+    "t_feat.npz": "462ea84b5eebfd4883910d0d15afff53e960ae8a80d7d62591f86a8d61fb5467",
+    "pa.txt": "94cf38a92733d21664f55907305773bb6fb90dd9d1579392517596488f061382",
+    "pc.txt": "316182e11f19fddfc3a01ebd6541134a7c3931ee62262e638be607bb3f9768e4",
+    "pt.txt": "78f3d6f9a528ed112a2d29bd2a672cdf13a03779a87ce89856e6a622eda280b8",
+    "apa.npz": "4a22475287d8c41dcc7098d4197f503643d294472adf7cb91c9318b0057a0f68",
+    "apcpa.npz": "b30b36d5af14aca6a99818e4910fd23f5a108bca2e1ea437f88aa0e817b4a7bd",
+    "aptpa.npz": "86764d2aa6bd7fdf4dd28ffab5a6beb3351dad6f5e0b41a7d67e08b6c5f27ff6",
+    "adj.npz": "30ec04c2c39797e0857b18d5f4c45ae6b92408072187441324f6c91be5bd1041",
+    "edge2type.pickle": "1ed96936b6e5830a115a281b989214c299bfcc8c67ddbd6b0599b39c70386c12"
+  },
+  "generator_sha256": "d2f18db0fc918904368c969d742bb77345490a347226656f36573774d6ae699a",
+  "node_id_mapping": "local index within sorted global IDs of each node type in node_types.npy",
+  "metapaths": {
+    "apa": {
+      "num_edges_original": 3528,
+      "num_edges_masked": 3528,
+      "num_edges_deleted": 0,
+      "num_edges_added": 0,
+      "surviving_pairs_with_changed_count": 0,
+      "diagonal_counts_changed": 0
+    },
+    "apcpa": {
+      "num_edges_original": 2498219,
+      "num_edges_masked": 2498219,
+      "num_edges_deleted": 0,
+      "num_edges_added": 0,
+      "surviving_pairs_with_changed_count": 0,
+      "diagonal_counts_changed": 0
+    },
+    "aptpa": {
+      "num_edges_original": 3519757,
+      "num_edges_masked": 3519757,
+      "num_edges_deleted": 0,
+      "num_edges_added": 0,
+      "surviving_pairs_with_changed_count": 0,
+      "diagonal_counts_changed": 0
+    }
+  },
+  "evaluation_root_edges": "target-node pairs: changes in the UNION of all configured metapaths",
+  "strategy": "clean",
+  "strategy_implementation_sha256": "c93a6702ab21b6569e55869c04ed5ee6b15b9a14f95032e8d6b89c94f0dd333d",
+  "labels_used_for_attack": false,
+  "union": {
+    "num_edges_original": 4473770,
+    "num_edges_masked": 4473770,
+    "num_edges_deleted": 0,
+    "num_edges_added": 0,
+    "surviving_pairs_with_changed_count": 0,
+    "diagonal_counts_changed": 0
+  },
+  "validated": true,
+  "output_sha256": {
+    "a_feat.npz": "997876bf8d90d29fdb90bf4801a9909893a9ee5646a85aeca079ce167595ec41",
+    "adj.npz": "8b65a11bfb03ac2abc7ed374cddfce62efffd304760a5eb1af1e382dbaa65af0",
+    "apa.npz": "30a5a21fb67aabc3d4a4b01527e3b1308f6f52dff7cd39a0a2a15a7696f486e5",
+    "apcpa.npz": "ba1e98e48bbb980dde351e8813b88187ab00074f810a45b7b47629e2c2172d2d",
+    "aptpa.npz": "d9a62806d4018b3ca092f873162652223dcf89ed8123672c599b325c3e5f4af3",
+    "edge2type.pickle": "67c6d0014eda31cbfa3d69fe8a9b949f8335c2e4b80bc33a5dcda9c8ad160300",
+    "edges_added.npy": "55737cf1229ed3c3f82eb23b50874fb56749277d1c3a190bccfa1f3a991a57de",
+    "edges_deleted.npy": "55737cf1229ed3c3f82eb23b50874fb56749277d1c3a190bccfa1f3a991a57de",
+    "evaluation/apa_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/apa_count_delta.npz": "4107c9e04d57aff1c1b6bd5afbdfefe7c4d41a56175c43d50ee33f0a0fc137f6",
+    "evaluation/apcpa_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/apcpa_count_delta.npz": "4107c9e04d57aff1c1b6bd5afbdfefe7c4d41a56175c43d50ee33f0a0fc137f6",
+    "evaluation/aptpa_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/aptpa_count_delta.npz": "4107c9e04d57aff1c1b6bd5afbdfefe7c4d41a56175c43d50ee33f0a0fc137f6",
+    "evaluation/raw_pa_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/raw_pc_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/raw_pt_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/union_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "labels.npy": "817efdc3ebb9e96067b8770dad5894b06ecabde2ac95d4b17443985f0439fda7",
+    "mask_info.json": "4dd122491f9dcb0c32d51e2dca8517e89ea41c52d126865249d87fe2c34309cf",
+    "meta_adj.npz": "d2709f86f18044f51d5b146511008ac2b897308160f13e849014f75e003eacc1",
+    "node_types.npy": "a4fda13751620b2843502178dd0ffc666dd871eaac9314a042c1f340f610d41b",
+    "p_feat.npz": "99c3d1836c44cda016f790d1cdbcc76fed729e48b9e2a9332eac145960716d9f",
+    "pa.txt": "edef397a5f16732a1753ac93dd2f35baa17859712f2fb6310b5760f38c256ddd",
+    "pc.txt": "3cc628b0b7886a1a28fdf08c25d664495e0db3852ba47264f91f28af9c61ceeb",
+    "pert_info.json": "088a08e847a87ec3c0c912eab4fecc2ce2869f8415878ec9b10919551b608071",
+    "pt.txt": "8a8930c91a86646e42857ef3fb2bf9ed21a196e712de8a3925a5873947e5361a",
+    "t_feat.npz": "462ea84b5eebfd4883910d0d15afff53e960ae8a80d7d62591f86a8d61fb5467"
+  }
+}

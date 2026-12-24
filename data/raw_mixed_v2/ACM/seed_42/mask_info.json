@@ -1,0 +1,15 @@
+{
+  "dataset": "ACM",
+  "mask_name": "raw_multi_mixed_del05_add05",
+  "num_nodes": 4019,
+  "S_plus": null,
+  "S_plus_size": 0,
+  "edge_record_scope": "union of all metapaths; target local node IDs",
+  "seed": 42,
+  "num_edges_original": 2179883,
+  "num_edges_masked": 1987752,
+  "num_edges_deleted": 203742,
+  "num_edges_added": 11611,
+  "surviving_pairs_with_changed_count": 0,
+  "diagonal_counts_changed": 0
+}

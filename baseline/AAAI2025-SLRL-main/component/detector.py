@@ -5,6 +5,8 @@ import numpy as np
 import torch
 import time
 import random
+import os
+import scipy.sparse as sp
 
 from openpyxl import Workbook
 
@@ -27,11 +29,20 @@ from scipy.spatial.distance import squareform
 
 class Detector:
 
-    def __init__(self, args, seed, com_index):
+    def __init__(self, args, seed, com_index, perturbed_data=None, loaded_data=None):
         self.args = args
+        self.perturbed_data = perturbed_data
         # 获取图、已知社区、种子节点
-        self.graph, self.coms = self.loadDataset(args.root, args.dataset)
+        if loaded_data is not None:
+            # Caller supplies only permitted training communities, never the query truth.
+            self.graph, self.coms = loaded_data
+        elif perturbed_data is not None:
+            self.graph, self.coms = self.loadPerturbedDataset(args.root, args.dataset, perturbed_data)
+        else:
+            self.graph, self.coms = self.loadDataset(args.root, args.dataset)
         self.oldKnowcoms = self.coms[-args.train_size:]   # 后100
+        if not self.oldKnowcoms or any(not community for community in self.oldKnowcoms):
+            raise ValueError('SLRL requires nonempty known training communities')
         self.oldSeed = seed
 
         if args.dataset == "twitter":
@@ -58,7 +69,7 @@ class Detector:
         # self.computeSimiAndWrite()
 
         # 初始化expander
-        self.device = torch.device('cuda:0')
+        self.device = torch.device(getattr(args, 'device', 'cuda:0'))
         self.expander = self.init_expander()
 
     def is_connected_graph(self, graph):
@@ -101,6 +112,134 @@ class Detector:
         graph = Graph(edges)
         return graph, comms
 
+    def loadPerturbedDataset(self, root, dataset, perturbed_data):
+        '''
+        加载遮蔽数据集
+        @param root: 根目录
+        @param dataset: 数据集名称
+        @param perturbed_data: 遮蔽数据目录
+        '''
+        print(f"Loading perturbed dataset: {perturbed_data}")
+
+        # 根据数据集选择所有 meta-path 并合并
+        dataset_lower = dataset.lower()
+        if dataset_lower == 'dblp':
+            adj_files = ['apa.npz', 'apcpa.npz', 'aptpa.npz']
+        elif dataset_lower in ['imdb', 'imdb_new']:
+            adj_files = ['mam.npz', 'mdm.npz']
+        else:  # acm
+            adj_files = ['pap.npz', 'psp.npz']
+
+        # 合并所有 meta-path 邻接矩阵（应用 top-k 稀疏化避免 OOM）
+        adj = None
+        sparsify_topk = getattr(self.args, 'sparsify_topk', None)
+
+        for adj_file in adj_files:
+            full_path = os.path.join(perturbed_data, adj_file)
+            if os.path.exists(full_path):
+                m_raw = sp.load_npz(full_path)
+                n = m_raw.shape[0]
+                nnz = m_raw.nnz
+                avg_deg = nnz / max(n, 1)
+
+                # 如果平均度数超过 sparsify_topk，做 top-k 稀疏化
+                if sparsify_topk is not None and avg_deg > sparsify_topk:
+                    # 完全向量化的 top-k 稀疏化
+                    m_csr = m_raw.tocsr()
+                    indptr = m_csr.indptr
+                    indices = m_csr.indices
+
+                    # 先计算实际需要多少空间
+                    total_keep = 0
+                    for i in range(n):
+                        row_nnz = indptr[i+1] - indptr[i]
+                        total_keep += min(row_nnz, sparsify_topk)
+
+                    # 预分配输出数组
+                    out_rows = np.empty(total_keep, dtype=np.int64)
+                    out_cols = np.empty(total_keep, dtype=np.int64)
+
+                    out_idx = 0
+                    for i in range(n):
+                        start, end = indptr[i], indptr[i+1]
+                        row_nnz = end - start
+                        if row_nnz > 0:
+                            k = min(row_nnz, sparsify_topk)
+                            out_rows[out_idx:out_idx+k] = i
+                            out_cols[out_idx:out_idx+k] = indices[start:start+k]
+                            out_idx += k
+
+                    out_vals = np.ones(total_keep, dtype=np.float32)
+                    m = sp.csr_matrix((out_vals, (out_rows, out_cols)), shape=(n, n))
+                    m = m.maximum(m.T)
+                    print(f"  Loaded meta-path: {adj_file} (sparse top-{sparsify_topk}: {nnz} -> {m.nnz} edges)")
+                else:
+                    m = (m_raw > 0).astype(np.uint8)
+                    print(f"  Loaded meta-path: {adj_file} ({nnz} edges)")
+
+                adj = m if adj is None else adj.maximum(m)
+            else:
+                print(f"  Warning: Meta-path {adj_file} not found, skipping")
+
+        if adj is None:
+            # 如果所有 meta-path 都不存在，使用 meta_adj.npz
+            adj_file = os.path.join(perturbed_data, 'meta_adj.npz')
+            print(f"  Warning: Using meta_adj.npz as fallback")
+            adj = (sp.load_npz(adj_file) > 0).astype(np.uint8)
+
+        # 确保对称
+        adj = adj.maximum(adj.T)
+
+        # 转换为边列表
+        edges = np.array(adj.nonzero()).T
+        print(f"  Total edges before filtering: {len(edges)}")
+
+        # 过滤自环
+        edges = edges[edges[:, 0] != edges[:, 1]]
+        print(f"  Total edges after removing self-loops: {len(edges)}")
+
+        # 加载标签作为社区
+        labels_file = os.path.join(perturbed_data, 'labels.npy')
+        labels = np.load(labels_file)
+
+        # 构建社区列表（每个标签对应的节点集合）
+        comms = []
+        unique_labels = np.unique(labels)
+        for label in unique_labels:
+            if label >= 0:  # 过滤掉 -1 标签
+                comm = np.where(labels == label)[0].tolist()
+                if len(comm) > 0:
+                    comms.append(comm)
+
+        print(f"  Total communities: {len(comms)}")
+        print(f"  Total nodes: {len(labels)}")
+
+        # 检查节点是否连续（从0到n-1）
+        unique_nodes = np.unique(edges.flatten())
+        num_unique = len(unique_nodes)
+        print(f"  Unique nodes in edges: {num_unique}")
+        print(f"  Max node ID: {unique_nodes.max()}, Min node ID: {unique_nodes.min()}")
+
+        # 如果节点不连续，需要重新编号
+        if num_unique != unique_nodes.max() + 1:
+            print("  Warning: Nodes are not continuous, re-labeling...")
+            # 使用 numpy 向量化操作加速
+            # 创建节点映射（使用查找表）
+            max_node = unique_nodes.max() + 1
+            mapping = np.full(max_node, -1, dtype=np.int64)
+            mapping[unique_nodes] = np.arange(num_unique)
+
+            # 重新编号边（向量化）
+            edges = mapping[edges]
+
+            # 重新编号社区（使用列表推导式）
+            comms = [[int(mapping[node]) for node in comm if mapping[node] >= 0] for comm in comms]
+            comms = [comm for comm in comms if len(comm) > 0]  # 过滤空社区
+            print(f"  Re-labeled nodes: {num_unique}")
+
+        graph = Graph(edges)
+        return graph, comms
+
     def init_expander(self):
         '''
         初始化expander
@@ -118,19 +257,34 @@ class Detector:
         检测社区
         '''
 
+        if not self.graph.neighbors[self.oldSeed]:
+            return [self.oldSeed, self.com_index, [self.oldSeed]]
         res = []
         pred_com = [[self.seed]]
         tic = time.time()
+        self.stage_times = []
         for iter_num in range(2):
             if iter_num != 0:
+                phase_start = time.perf_counter()
+                print('Selecting training communities (shortest-path kernel)...', flush=True)
                 self.updateTraincom(pred_com[0])
-            for _ in range(self.args.epochs):
-                self.train_expander()
+                elapsed = time.perf_counter() - phase_start
+                self.stage_times.append(dict(stage='community_selection', seconds=elapsed))
+                print(f'Community selection: {elapsed:.2f}s', flush=True)
+            for epoch in range(self.args.epochs):
+                print(f'Round {iter_num + 1}/2 epoch {epoch + 1}/{self.args.epochs} starting', flush=True)
+                timing = self.train_expander()
+                self.stage_times.append(dict(stage='train', round=iter_num + 1, epoch=epoch + 1, **timing))
+                print('  reward={reward:.2f}s teacher_sampling={sampling:.2f}s teacher={teacher:.2f}s'.format(**timing), flush=True)
             print('=' * 50)
             print(f'迭代{iter_num}[Test]')
             if iter_num == 1:
                 pred_com = [[self.seed]]
+            phase_start = time.perf_counter()
             pred_com = self.expander.generateCommunity(pred_com)
+            elapsed = time.perf_counter() - phase_start
+            self.stage_times.append(dict(stage='search', round=iter_num + 1, seconds=elapsed))
+            print(f'Search: {elapsed:.2f}s', flush=True)
             pred_com = [x[:-1] if x[-1] == 'EOS' else x for x in pred_com]
             oldID_pred_com = [self.new_to_old_node_mapping[node] for node in pred_com[0]]
             if iter_num == 0:
@@ -167,20 +321,25 @@ class Detector:
             seeds.append(random.choice(com))
 
         # Reinforcement Learning
+        phase_start = time.perf_counter()
         self.expander.trainReward(seeds, true_coms)
+        reward_time = time.perf_counter() - phase_start
 
         # Teacher Forcing
+        phase_start = time.perf_counter()
         true_comms = random.choices(self.train_comms, k=self.args.g_batch_size)
         true_comms = [self.knowcomSeedGraph.sample_expansion_from_community(x) for x in true_comms]
+        sampling_time = time.perf_counter() - phase_start
+        phase_start = time.perf_counter()
         self.expander.train_from_sets(true_comms)
+        return dict(reward=reward_time, sampling=sampling_time, teacher=time.perf_counter() - phase_start)
 
 
     def computeSimiAndWrite(self):
         communities_copy = copy.deepcopy(self.knowcoms)
         sp_graph = self.com_trans_graph(communities_copy)  # Ckv是一个二维数组，每一行代表一个已知社区（节点的标号），共10个
         sp = ShortestPath(normalize=True, with_labels=False)
-        sp.fit_transform(sp_graph)
-        similarity = sp.transform(sp_graph)
+        similarity = sp.fit_transform(sp_graph)
         simi = np.nan_to_num(similarity)
         spectral_clustering = SpectralClustering(n_clusters=2, affinity='precomputed')
         labels = spectral_clustering.fit_predict(simi)
@@ -215,8 +374,7 @@ class Detector:
         communities_copy.insert(0, com)
         sp_graph = self.com_trans_graph(communities_copy)  # Ckv是一个二维数组，每一行代表一个已知社区（节点的标号），共10个
         sp = ShortestPath(normalize=True, with_labels=False)
-        sp.fit_transform(sp_graph)
-        similarity = sp.transform(sp_graph)
+        similarity = sp.fit_transform(sp_graph)
         simi = np.nan_to_num(similarity)
         traincom = []
         k = self.args.k
@@ -242,14 +400,10 @@ class Detector:
                      Returns：       shortest_graph: 已知社区的最短路径图
                      ---------------------------------------------------------------------------------"""
 
-        G = nx.from_numpy_array(self.knowcomSeedGraph.adj_mat)
         shortest_graph = []
         for com in knowcom:
-            edges = G.subgraph(com).edges()
-            G1 = nx.Graph()
-            G1.add_nodes_from(com)
-            G1.add_edges_from(edges)
-            adj = np.array(nx.adjacency_matrix(G1).todense())
+            nodes = list(dict.fromkeys(com))
+            adj = self.knowcomSeedGraph.adj_mat[nodes][:, nodes].toarray()
             shortest_graph.append(gGraph(adj))
         return shortest_graph
 

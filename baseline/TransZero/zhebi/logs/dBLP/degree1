@@ -1,0 +1,26 @@
+pyt2)D:\binZhao\IG-ACS>python baseline/TransZero/run_raw.py --dataset DBLP --attack all
+[input] DBLP clean 4057 nodes 4473770 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_dblp_clean_20261203_135737_896186
+
+[TransZero GlobalSearch] P=54.22 R=71.58 F1=56.68 Jaccard=42.90 size=1620.9 ARR_union=N/A(valid=0/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_dblp_clean_20261203_135737_896186
+D:\ProgramData\anaconda3\envs\pyt2\lib\site-packages\scipy\sparse\_index.py:145: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+[input] DBLP random-mixed 4057 nodes 4670141 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_dblp_random-mixed_20261203_135752_431939
+
+[TransZero GlobalSearch] P=52.26 R=68.31 F1=55.90 Jaccard=41.21 size=1523.7 ARR_union=68.31(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_dblp_random-mixed_20261203_135752_431939
+[input] DBLP degree-mixed 4057 nodes 4549753 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_dblp_degree-mixed_20261203_135805_706933
+
+[TransZero GlobalSearch] P=50.10 R=62.49 F1=53.45 Jaccard=39.75 size=1467.3 ARR_union=62.49(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_dblp_degree-mixed_20261203_135805_706933
+[input] DBLP metapath-dice 4057 nodes 4871107 edges; queries=150
+[run] D:\binZhao\IG-ACS\runs\transzero_dblp_metapath-dice_20261203_135819_060864
+
+[TransZero GlobalSearch] P=26.88 R=49.44 F1=32.93 Jaccard=20.01 size=1851.2 ARR_union=49.44(valid=150/150)
+[done] D:\binZhao\IG-ACS\runs\transzero_dblp_metapath-dice_20261203_135819_060864
+
+(pyt2)D:\binZhao\IG-ACS>
+(pyt2)D:\binZhao\IG-ACS>

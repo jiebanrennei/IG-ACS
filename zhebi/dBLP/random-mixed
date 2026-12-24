@@ -1,0 +1,28 @@
+Epoch=194, loss=6.7102, con=6.6933, intent=0.0000, rec=0.0037, this epoch 2.1883, total 472.3491
+(T) | Epoch=195, loss=6.7108, con=6.6938, intent=0.0000, rec=0.0037, this epoch 2.1917, total 474.5408
+(T) | Epoch=196, loss=6.7223, con=6.7055, intent=0.0000, rec=0.0033, this epoch 2.2371, total 476.7779
+(T) | Epoch=197, loss=6.7375, con=6.7207, intent=0.0000, rec=0.0031, this epoch 2.1876, total 478.9655
+(T) | Epoch=198, loss=6.7443, con=6.7277, intent=0.0000, rec=0.0033, this epoch 2.1731, total 481.1386
+(T) | Epoch=199, loss=6.7394, con=6.7228, intent=0.0000, rec=0.0035, this epoch 2.1810, total 483.3195
+(T) | Epoch=200, loss=6.7284, con=6.7117, intent=0.0000, rec=0.0031, this epoch 2.1725, total 485.4920  alpha=[apa:0.949, apcpa:0.027, aptpa:0.023]
+[semantic-aggregation] {'status': 'zero_strength'}
+[ckpt] final checkpoint saved -> D:\binZhao\IG-ACS\runs\dblp_rawmix_20261203_200924_282663\model.pt
+[classification] skipped by request; no classification metrics computed
+[query] 载入固定查询 150 个 <- ./configs/queries/dblp_150_seed0.query
+[search-boost] mode=legacy factor=1.5 disabled=False
+[CS-dyn] k=10      P=65.20 R=0.66 F1=1.30 Jaccard=0.66 ARR_union=0.66(valid=150/150)
+[CS-dyn] k=20      P=64.13 R=1.29 F1=2.54 Jaccard=1.29 ARR_union=1.29(valid=150/150)
+[CS-dyn] k=50      P=59.57 R=2.99 F1=5.69 Jaccard=2.94 ARR_union=2.99(valid=150/150)
+[CS-greedy-dyn] w=0.0  P=33.00 R=61.97 F1=42.73 Jaccard=27.52 size=1878.3 ARR_union=61.97(valid=150/150)
+[CS-greedy-dyn] w=0.1  P=33.81 R=58.64 F1=42.54 Jaccard=27.40 size=1734.5 ARR_union=58.64(valid=150/150)
+[CS-greedy-dyn] w=0.2  P=34.82 R=54.70 F1=42.18 Jaccard=27.15 size=1571.3 ARR_union=54.70(valid=150/150)
+[CS-greedy-dyn] w=0.3  P=36.04 R=49.97 F1=41.47 Jaccard=26.62 size=1386.3 ARR_union=49.97(valid=150/150)
+[CS-greedy-dyn] w=0.5  P=38.10 R=35.11 F1=36.07 Jaccard=22.80 size=875.7 ARR_union=35.11(valid=150/150)
+[CS-greedy-dyn] w=0.7  P=28.46 R=5.15 F1=7.65 Jaccard=4.47 size=98.7 ARR_union=5.15(valid=150/150)
+[CS-greedy-dyn] w=1.0  P=4.00 R=0.01 F1=0.01 Jaccard=0.01 size=1.1 ARR_union=0.01(valid=150/150)
+[search-predictions] log\run_DBLP_20261203_200927.log.communities.json
+[timing] 训练时间=485.71s, 测试时间=228.37s, 总运行时间=716.92s (每轮均值=2.429s)
+-----------------
+[done] D:\binZhao\IG-ACS\runs\dblp_rawmix_20261203_200924_282663
+
+(pyt2)D:\binZhao\IG-ACS>

@@ -1,0 +1,11 @@
+{
+  "dataset": "IMDB",
+  "mask_name": "random",
+  "num_nodes": 4500,
+  "num_edges_original": 71561,
+  "num_edges_masked": 50093,
+  "num_edges_deleted": 21468,
+  "num_edges_added": 0,
+  "S_plus": null,
+  "S_plus_size": 0
+}

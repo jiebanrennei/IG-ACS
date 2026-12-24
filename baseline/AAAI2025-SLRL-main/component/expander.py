@@ -106,10 +106,12 @@ class Expander:
         bs = len(seeds)
         self.model.train()
         self.optimizer.zero_grad()
-        selected_nodes, logps = self.sample_bs_trajectories(seeds)
-
-
-        lengths = torch.LongTensor([len(x) for x in selected_nodes]).to(self.device)
+        # Sample discrete actions without autograd. Recompute each action's log
+        # probability below and backprop immediately, preventing a long rollout
+        # from retaining all candidate-node activations on the GPU.
+        with torch.no_grad():
+            selected_nodes, sampled_logps = self.sample_bs_trajectories(seeds)
+        del sampled_logps
 
         # 计算奖励
         rewards = []
@@ -126,15 +128,49 @@ class Expander:
                     r.append(after_cost - pre_cost)
             reward = [np.sum(r[i] * (gamma ** np.array(range(i, len(r))))) for i in range(len(r))]
             rewards.append(reward)
-        rewards = self.tianchong(rewards, logps)
-        rewards = torch.from_numpy(rewards).float().to(self.device)
-
-        mask = torch.arange(rewards.size(1), device=self.device,
-                            dtype=torch.int64).expand(bs, -1) < (lengths - 1).unsqueeze(1)
-        mask = mask.float()
-        policy_loss = -(rewards * logps * mask).sum()
-        loss = policy_loss
-        loss.backward()
+        reward_positions = [0] * bs
+        graph = ExpansionEnv(self.graph, [[seed] for seed in seeds], self.max_size)
+        x_seeds, delta = graph.reset()
+        z_seeds = self.conv(x_seeds)
+        z_nodes = sp.csc_matrix((self.n_nodes, bs), dtype=np.float32)
+        action_count = 0
+        while not graph.done:
+            valid_index = graph.valid_index
+            z_nodes += self.conv(delta)
+            *model_inputs, batch_candidates = self._prepare_inputs(
+                valid_index, graph.trajectories, z_nodes, z_seeds, graph.boundaries)
+            # Keep forward/backward graph for one expansion step only.
+            batch_logits = self.model(*model_inputs)
+            selected_losses = []
+            next_nodes = []
+            for logits, candidates, i in zip(batch_logits, batch_candidates, valid_index):
+                actions = selected_nodes[i]
+                step_index = len(graph.trajectories[i])
+                if step_index >= len(actions):
+                    raise RuntimeError('Sampled rollout is shorter than replay state')
+                action_node = actions[step_index]
+                if action_node == 'EOS':
+                    action = len(candidates)
+                    next_nodes.append('EOS')
+                    advantage = 0.0
+                else:
+                    try:
+                        action = candidates.index(action_node)
+                    except ValueError as error:
+                        raise RuntimeError(f'Rollout action {action_node} is not a current boundary candidate') from error
+                    next_nodes.append(action_node)
+                    position = reward_positions[i]
+                    advantage = rewards[i][position] if position < len(rewards[i]) else 0.0
+                    reward_positions[i] += 1
+                selected_losses.append(-logits[action] * float(advantage))
+            if selected_losses:
+                torch.stack(selected_losses).sum().backward()
+                action_count += len(selected_losses)
+            delta = graph.step(next_nodes, valid_index)
+            del batch_logits, selected_losses, model_inputs
+        if action_count == 0:
+            return
+        # Original reward objective is a SUM (teacher objective is a mean).
         self.optimizer.step()
 
 
@@ -153,14 +189,16 @@ class Expander:
         x_seeds, delta_x_nodes = env.reset()
         z_seeds = self.conv(x_seeds)
         z_nodes = sp.csc_matrix((self.n_nodes, bs), dtype=np.float32)
-        episode_logps = [[] for _ in range(bs)]
-        episode_values = [[] for _ in range(bs)]
+        # No temporal autograd dependency: graph encodings live in SciPy, actions
+        # are discrete, and Agent has no recurrent state. Accumulate gradients
+        # of the unnormalized sum now; divide once by the final action count.
+        action_count = 0
         k = 0
         while not env.done:
             k += 1
             z_nodes += self.conv(delta_x_nodes)
             valid_index = env.valid_index
-            *model_inputs, batch_candidates = self._prepare_inputs(valid_index, env.trajectories, z_nodes, z_seeds)
+            *model_inputs, batch_candidates = self._prepare_inputs(valid_index, env.trajectories, z_nodes, z_seeds, env.boundaries)
             batch_logits = self.model(*model_inputs)
             logps = []
             actions = []
@@ -175,24 +213,24 @@ class Expander:
                 logps.append(logits[action])
             new_nodes = [x[i] if i < len(x) else 'EOS' for i, x in zip(actions, batch_candidates)]
             delta_x_nodes = env.step(new_nodes, valid_index)
-            for i, v1 in zip(valid_index, logps):
-                episode_logps[i].append(v1)
-        # Stack and Padding
-        logps = nn.utils.rnn.pad_sequence([torch.stack(x) for x in episode_logps], batch_first=True)
-
-        lengths = torch.LongTensor([len(x) for x in env.trajectories]).to(self.device)
-        mask = torch.arange(logps.size(1), device=self.device,
-                            dtype=torch.int64).expand(bs, -1) < (lengths - 1).unsqueeze(1)
-        mask = mask.float()
-        n = mask.sum()
-        policy_loss = -(1 * logps * mask).sum() / n
-        policy_loss.backward()
+            (-torch.stack(logps).sum()).backward()
+            action_count += len(logps)
+            # Release references before the next forward, including the loop's
+            # last logits view. Parameters stay fixed throughout this batch.
+            del batch_logits, logps, model_inputs
+        if action_count == 0:
+            return
+        for parameter in self.model.parameters():
+            if parameter.grad is not None:
+                parameter.grad.div_(action_count)
         self.optimizer.step()
 
     def updateGraphAndFeatAndConv(self, z_nodes, bs, new_nodes):
         '''
         在生成社区阶段，对于新增加的节点，需要更新图与GNN中邻居矩阵
         '''
+        if len(self.args.old_to_new_node_mapping) == self.graph.parentGraph.n_nodes:
+            return z_nodes
         oldId = self.args.new_to_old_node_mapping[new_nodes[0]]
         oldIdnodeKego = self.graph.parentGraph.k_ego([oldId], self.args.k_ego_subG)
         start_key = max(self.args.new_to_old_node_mapping.keys()) + 1
@@ -245,16 +283,17 @@ class Expander:
             # 将每次增加的节点表示加到当前社区中节点表示上，z_nodes为当前社区所有节点的表示
             z_nodes += self.conv(delta_x_nodes)
 
-            if isTrain == False and len(new_nodes) != 0:
+            if isTrain == False and len(new_nodes) != 0 and new_nodes[0] != 'EOS':
                 # 如果不是训练过程，每添加一个节点，更新一次图
                 z_nodes = self.updateGraphAndFeatAndConv(z_nodes, bs, new_nodes)
-                env.updateGraph(self.graph)
-                seeds = [env.data[i][0] for i in range(bs)]
-                x_seeds = env.make_single_node_encoding(seeds)
-                z_seeds = self.conv(x_seeds)
+                if env.n_nodes != self.graph.n_nodes:
+                    env.updateGraph(self.graph)
+                    seeds = [env.data[i][0] for i in range(bs)]
+                    x_seeds = env.make_single_node_encoding(seeds)
+                    z_seeds = self.conv(x_seeds)
 
             valid_index = env.valid_index
-            *model_inputs, batch_candidates = self._prepare_inputs(valid_index, env.trajectories, z_nodes, z_seeds)
+            *model_inputs, batch_candidates = self._prepare_inputs(valid_index, env.trajectories, z_nodes, z_seeds, env.boundaries)
             batch_logits = self.model(*model_inputs)
             actions, logps = self._sample_actions(batch_logits)
             new_nodes = [x[i] if i < len(x) else 'EOS' for i, x in zip(actions, batch_candidates)]      # 这一步记录添加的节点
@@ -262,15 +301,18 @@ class Expander:
             delta_x_nodes = env.step(new_nodes, valid_index)
             # 记录每增加一个节点对应的，对数概率、value、熵
             for i, v1 in zip(valid_index, logps):
-                episode_logps[i].append(v1)
+                # Under no_grad a scalar view otherwise retains its entire
+                # candidate-logit storage for the lifetime of the rollout.
+                episode_logps[i].append(v1 if torch.is_grad_enabled() else v1.clone())
 
-        logps = nn.utils.rnn.pad_sequence([torch.stack(x) for x in episode_logps], batch_first=True)
+        logps = nn.utils.rnn.pad_sequence([torch.stack(x) if x else torch.empty(0, device=self.device)
+                                          for x in episode_logps], batch_first=True)
 
         # 返回最终社区env.trajectories，扩展过程中的对数概率
         return env.trajectories, logps
 
     def _prepare_inputs(self, valid_index: List[int], trajectories: List[List[int]],
-                        z_nodes: sp.csc_matrix, z_seeds: sp.csc_matrix):
+                        z_nodes: sp.csc_matrix, z_seeds: sp.csc_matrix, boundaries=None):
         '''
         为expander准备输入，获取动作空间、节有效点表示
         @param valid_index: 未处理完的节点
@@ -285,8 +327,8 @@ class Expander:
         offset = 0
         batch_candidates = []
         for i in valid_index:
-            boundary_nodes = self.graph.outer_boundary(trajectories[i])     # 获取当前社区的边界节点
-            candidate_nodes = list(boundary_nodes)
+            boundary_nodes = boundaries[i] if boundaries is not None else self.graph.outer_boundary(trajectories[i])
+            candidate_nodes = sorted(boundary_nodes)
             # assert len(candidate_nodes)
             involved_nodes = candidate_nodes + trajectories[i]  # involved_nodes保存当前社区和其边界节点
             batch_candidates.append(candidate_nodes)  # candidates

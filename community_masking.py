@@ -56,6 +56,7 @@ class HeterogeneousGraphMasker:
             'ACM': {
                 'dir': 'acm',
                 'feat': 'p_feat.npz',
+                'all_feats': ['p_feat.npz', 'a_feat.npz'],  # 所有特征文件
                 'meta_paths': ['pap.npz', 'psp.npz'],
                 'default_mp': 'pap.npz',
                 'labels_file': 'labels.npy',
@@ -63,13 +64,15 @@ class HeterogeneousGraphMasker:
             'DBLP': {
                 'dir': 'dblp',
                 'feat': 'a_feat.npz',
+                'all_feats': ['a_feat.npz', 'p_feat.npz', 't_feat.npz'],  # 所有特征文件
                 'meta_paths': ['apa.npz', 'apcpa.npz', 'aptpa.npz'],
                 'default_mp': 'apa.npz',
                 'labels_file': 'labels.npy',
             },
             'IMDB': {
-                'dir': 'self_imdb',
+                'dir': 'imdb_new',
                 'feat': 'm_feat.npz',
+                'all_feats': ['m_feat.npz'],  # 所有特征文件
                 'meta_paths': ['mam.npz', 'mdm.npz'],
                 'default_mp': 'mam.npz',
                 'labels_file': 'labels.npy',
@@ -510,7 +513,9 @@ class HeterogeneousGraphMasker:
         # 复制原始特征、标签和所有元路径文件（供 train_ig.py 加载）
         import shutil
         src_dir = self.base_path
-        files_to_copy = [cfg['feat'], cfg['labels_file']] + cfg['meta_paths']
+        # 复制所有特征文件（如果配置了 all_feats）
+        all_feats = cfg.get('all_feats', [cfg['feat']])
+        files_to_copy = all_feats + [cfg['labels_file']] + cfg['meta_paths']
         for fname in files_to_copy:
             src_file = os.path.join(src_dir, fname)
             dst_file = os.path.join(output_dir, fname)

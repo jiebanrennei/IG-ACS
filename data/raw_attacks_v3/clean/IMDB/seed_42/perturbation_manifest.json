@@ -1,0 +1,114 @@
+{
+  "schema": "raw-relations-strategies-v3",
+  "dataset": "IMDB",
+  "seed": 42,
+  "numpy_version": "1.26.4",
+  "perturbed_relations": [],
+  "raw_relations": {
+    "ma": {
+      "local_id_types": [
+        0,
+        1
+      ],
+      "original_edges": 18004,
+      "deleted": 0,
+      "added": 0,
+      "actual_each_ratio": 0.0,
+      "rng_stream_id": 1863566545,
+      "policy": "clean",
+      "evaluation_file": "evaluation/raw_ma_changes.npz"
+    },
+    "md": {
+      "local_id_types": [
+        0,
+        2
+      ],
+      "original_edges": 4872,
+      "deleted": 0,
+      "added": 0,
+      "actual_each_ratio": 0.0,
+      "rng_stream_id": 1468656150,
+      "policy": "clean",
+      "evaluation_file": "evaluation/raw_md_changes.npz"
+    }
+  },
+  "raw_num_edges_original": 22876,
+  "raw_num_edges_deleted": 0,
+  "raw_num_edges_added": 0,
+  "requested_delete_ratio": 0.0,
+  "requested_add_ratio": 0.0,
+  "actual_each_ratio": 0.0,
+  "budget": "zero edits",
+  "sampling": "clean copy",
+  "features": "fixed observed attributes copied unchanged; no feature perturbation or recomputation",
+  "source": "D:\\binZhao\\IG-ACS\\datasets\\imdb_new",
+  "source_sha256": {
+    "labels.npy": "f290682c4eedda582efd68f42db7ea538e8e44e9d072f6e0000a4a097a0b4830",
+    "m_feat.npz": "27adc562ddfc013aacbe7e6659df6a09ef8281054473fefa1896e57ead4e2b29",
+    "node_types.npy": "c6ea84cfaec1126ed9239cc9ae7a241a216a67fd1c07ced36ef058acd2a008de",
+    "movie_text.tsv": "6006ad734d23c8cdf8f8991b23b7ee395c3e8744d1aefcd5d142ab14a565c468",
+    "ma.txt": "c942e8ef78c7f61692e90321499706b6e6247106482b20af1e409ad8dfe062fd",
+    "md.txt": "34e93a08c9e413b8d7428ed332ea98a48c7d6c01bdae933fb0af228d47a7b1a8",
+    "mam.npz": "eab79abcd9b364444df1dce333ebaf67e24d16f394eeef5aab11c821cdba9da9",
+    "mdm.npz": "e24df071b0d2b867306aa828a631f5ad75cfc0ca2090636b39c22ef344fec63a",
+    "adj.npz": "ece29e72588d9b5a4f92eceb29b192bdacdb00f739a16d711756f4066eb19a5d",
+    "edge2type.pickle": "75a099b3200e8fd442d5bd2f16da08b9e720227542860e50aeb428812463467e"
+  },
+  "generator_sha256": "d2f18db0fc918904368c969d742bb77345490a347226656f36573774d6ae699a",
+  "node_id_mapping": "local index within sorted global IDs of each node type in node_types.npy",
+  "metapaths": {
+    "mam": {
+      "num_edges_original": 71561,
+      "num_edges_masked": 71561,
+      "num_edges_deleted": 0,
+      "num_edges_added": 0,
+      "surviving_pairs_with_changed_count": 0,
+      "diagonal_counts_changed": 0
+    },
+    "mdm": {
+      "num_edges_original": 9355,
+      "num_edges_masked": 9355,
+      "num_edges_deleted": 0,
+      "num_edges_added": 0,
+      "surviving_pairs_with_changed_count": 0,
+      "diagonal_counts_changed": 0
+    }
+  },
+  "evaluation_root_edges": "target-node pairs: changes in the UNION of all configured metapaths",
+  "strategy": "clean",
+  "strategy_implementation_sha256": "c93a6702ab21b6569e55869c04ed5ee6b15b9a14f95032e8d6b89c94f0dd333d",
+  "labels_used_for_attack": false,
+  "union": {
+    "num_edges_original": 79614,
+    "num_edges_masked": 79614,
+    "num_edges_deleted": 0,
+    "num_edges_added": 0,
+    "surviving_pairs_with_changed_count": 0,
+    "diagonal_counts_changed": 0
+  },
+  "validated": true,
+  "output_sha256": {
+    "adj.npz": "9a35399693907f299f711bd37163bb6807c4f9f3ef22ca0754044ccde02a6ee8",
+    "edge2type.pickle": "a7e44cfc626df76aeb44ff76d3181db245cde88e1d63aabe87ca72ded9d2281f",
+    "edges_added.npy": "55737cf1229ed3c3f82eb23b50874fb56749277d1c3a190bccfa1f3a991a57de",
+    "edges_deleted.npy": "55737cf1229ed3c3f82eb23b50874fb56749277d1c3a190bccfa1f3a991a57de",
+    "evaluation/mam_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/mam_count_delta.npz": "84221ce580435fa897139143b46a5f7934265253c4d14085300ed02073a931d4",
+    "evaluation/mdm_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/mdm_count_delta.npz": "84221ce580435fa897139143b46a5f7934265253c4d14085300ed02073a931d4",
+    "evaluation/raw_ma_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/raw_md_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "evaluation/union_changes.npz": "f523d4a7d374275909ab635ab8868b7774c56faa02681a6802c5f4db590dffc1",
+    "labels.npy": "f290682c4eedda582efd68f42db7ea538e8e44e9d072f6e0000a4a097a0b4830",
+    "m_feat.npz": "27adc562ddfc013aacbe7e6659df6a09ef8281054473fefa1896e57ead4e2b29",
+    "ma.txt": "c942e8ef78c7f61692e90321499706b6e6247106482b20af1e409ad8dfe062fd",
+    "mam.npz": "093631c9b44631206ec19f82f92604c3c6d27a47033736030f22e3896353cdb7",
+    "mask_info.json": "07a92c47688477d8428a10b7ed40146d62dd86a5365937aaadd1609587a6aa61",
+    "md.txt": "34e93a08c9e413b8d7428ed332ea98a48c7d6c01bdae933fb0af228d47a7b1a8",
+    "mdm.npz": "08187d0615dfba6bae6d76ab4b0c6c399f60057c91e4af6b9a9fcbffd9daf9c7",
+    "meta_adj.npz": "cdb435edbe6fed8c9acfa8bee4a656bca5ae9de27bd37e88573f281100749d5c",
+    "movie_text.tsv": "6006ad734d23c8cdf8f8991b23b7ee395c3e8744d1aefcd5d142ab14a565c468",
+    "node_types.npy": "c6ea84cfaec1126ed9239cc9ae7a241a216a67fd1c07ced36ef058acd2a008de",
+    "pert_info.json": "a8253a6ada6ea28d4b25dac1af83240f5f51053256e4ff91bbffd5e02b4cd075"
+  }
+}

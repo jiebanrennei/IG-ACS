@@ -1,0 +1,8 @@
+{
+  "epochs_completed": 547,
+  "final_loss": 22.840185165405273,
+  "best_training_loss": 22.833412170410156,
+  "training_seconds": 205.3701017,
+  "embedding_sha256": "d77c340ec95def3685093a0b45c87e8685ec777b5fa1b5ace50e695c8a1f9fd2",
+  "inference": "eval mode after final optimizer update"
+}

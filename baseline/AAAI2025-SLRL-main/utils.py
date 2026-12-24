@@ -42,6 +42,10 @@ def getseedsAndtruecom(args, dataset):
     @param search_size: 检测数量
     @param start: 开始位置
     '''
+    # 如果使用遮蔽数据，动态生成种子节点
+    if hasattr(args, 'perturbed_data') and args.perturbed_data is not None:
+        return getSeedsFromPerturbedData(args, dataset)
+
     # 数据集名称映射（支持别名）
     name_map = {
         'imdb_new': 'imdb_new',
@@ -68,6 +72,43 @@ def getseedsAndtruecom(args, dataset):
 
     seeds = getFileInfo(f"seed12")[idx]
     com_indexs = getFileInfo(f"com_index12")[idx]
+    return seeds, com_indexs
+
+def getSeedsFromPerturbedData(args, dataset):
+    '''
+    从遮蔽数据中动态生成种子节点
+    '''
+    import os
+    import numpy as np
+
+    perturbed_data = args.perturbed_data
+    print(f"Loading seeds from perturbed data: {perturbed_data}")
+
+    # 加载标签
+    labels_file = os.path.join(perturbed_data, 'labels.npy')
+    labels = np.load(labels_file)
+
+    # 为每个社区选择一个种子节点
+    seeds = []
+    com_indexs = []
+    unique_labels = np.unique(labels)
+    unique_labels = unique_labels[unique_labels >= 0]  # 过滤掉 -1 标签
+
+    # 随机选择一些社区作为种子
+    np.random.seed(args.seed)
+    num_seeds = min(args.search_size, len(unique_labels))
+    selected_labels = np.random.choice(unique_labels, size=num_seeds, replace=False)
+
+    for idx, label in enumerate(selected_labels):
+        # 找到该标签的所有节点
+        nodes = np.where(labels == label)[0]
+        if len(nodes) > 0:
+            # 随机选择一个节点作为种子
+            seed = np.random.choice(nodes)
+            seeds.append(int(seed))
+            com_indexs.append(idx)
+
+    print(f"  Generated {len(seeds)} seeds from {len(unique_labels)} communities")
     return seeds, com_indexs
 
 def writerResToFile(args, res):

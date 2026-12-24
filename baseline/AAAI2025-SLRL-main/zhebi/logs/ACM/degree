@@ -1,0 +1,2 @@
+python -u run_masked.py --dataset ACM --mask random --device cuda:0 --seed 0
+

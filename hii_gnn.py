@@ -134,36 +134,35 @@ class HierarchicalIntentInjectedGNN(nn.Module):
         if self.training and not x.requires_grad:
             x = x.detach().requires_grad_(True)
 
-        def _local_forward(inp, edge_weight=edge_weight, edge_index=edge_index, intent_h=intent_h):
-            return self.activation(self.local(inp, edge_index, edge_weight, intent_h))
+        def _local_forward(inp, ih, ew):
+            return self.activation(self.local(inp, edge_index, ew, ih))
 
         if self.training:
             if edge_weight is None:
-                h = checkpoint(lambda inp: _local_forward(inp, None), x)
+                h = checkpoint(_local_forward, x, intent_h, None)
             else:
-                h = checkpoint(_local_forward, x, edge_weight)
+                h = checkpoint(_local_forward, x, intent_h, edge_weight)
         else:
-            h = _local_forward(x)
+            h = _local_forward(x, intent_h, edge_weight)
 
         for layer in self.neighbor_layers:
-            def _neighbor_forward(inp, ew, layer=layer, edge_index=edge_index,
-                                  intent_h=intent_h):
-                return self.activation(layer(inp, edge_index, ew, intent_h))
+            def _neighbor_forward(inp, ih, ew, layer=layer, edge_index=edge_index):
+                return self.activation(layer(inp, edge_index, ew, ih))
 
             if self.training and h.requires_grad:
                 if edge_weight is None:
-                    h = checkpoint(lambda inp: _neighbor_forward(inp, None), h)
+                    h = checkpoint(_neighbor_forward, h, intent_h, None)
                 else:
-                    h = checkpoint(_neighbor_forward, h, edge_weight)
+                    h = checkpoint(_neighbor_forward, h, intent_h, edge_weight)
             else:
-                h = _neighbor_forward(h, edge_weight)
+                h = _neighbor_forward(h, intent_h, edge_weight)
 
         if self.use_global:
-            def _global_forward(inp, intent_h=intent_h):
-                return self.global_fusion(inp, intent_h)
+            def _global_forward(inp, ih):
+                return self.global_fusion(inp, ih)
 
             if self.training and h.requires_grad:
-                h = checkpoint(_global_forward, h)
+                h = checkpoint(_global_forward, h, intent_h)
             else:
-                h = _global_forward(h)
+                h = _global_forward(h, intent_h)
         return h

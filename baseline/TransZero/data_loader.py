@@ -106,7 +106,7 @@ def get_dataset1(dataset_name, pe_dim):
         adj = torch.sparse_coo_tensor(indices, values, adj_sparse.shape)  # shape保持不变
 
         # 构建DGL图（双向且无自环）
-        graph = dgl.graph((rows, cols))  # 不需要再调用to_bidirected，已显式包含双向边
+        graph = dgl.graph((rows, cols), num_nodes=adj_sparse.shape[0])  # 保留孤立节点
 
 
         # --------------------------
@@ -179,7 +179,7 @@ def get_dataset1(dataset_name, pe_dim):
         adj = torch.sparse_coo_tensor(indices, values, adj_sparse.shape)  # shape保持不变
 
         # 构建DGL图（双向且无自环）
-        graph = dgl.graph((rows, cols))  # 不需要再调用to_bidirected，已显式包含双向边
+        graph = dgl.graph((rows, cols), num_nodes=adj_sparse.shape[0])  # 保留孤立节点
 
 
 
@@ -261,7 +261,7 @@ def get_dataset1(dataset_name, pe_dim):
         adj = torch.sparse_coo_tensor(indices, values, adj_sparse.shape)  # shape保持不变
 
         # 构建DGL图（双向且无自环）
-        graph = dgl.graph((rows, cols))  # 不需要再调用to_bidirected，已显式包含双向边
+        graph = dgl.graph((rows, cols), num_nodes=adj_sparse.shape[0])  # 保留孤立节点
 
 
 
@@ -349,7 +349,7 @@ def get_dataset1(dataset_name, pe_dim):
         adj = torch.sparse_coo_tensor(indices, values, adj_sparse.shape)  # shape保持不变
 
         # 构建DGL图（双向且无自环）
-        graph = dgl.graph((rows, cols))  # 不需要再调用to_bidirected，已显式包含双向边
+        graph = dgl.graph((rows, cols), num_nodes=adj_sparse.shape[0])  # 保留孤立节点
 
         # --------------------------
         # 特征处理

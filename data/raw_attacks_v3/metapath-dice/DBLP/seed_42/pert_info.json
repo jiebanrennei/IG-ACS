@@ -1,0 +1,72 @@
+{
+  "dataset": "DBLP",
+  "type": "raw_multirelation_mixed",
+  "strategy": "metapath-dice",
+  "seed": 42,
+  "edge_noise_ratio": 0.04999039930541062,
+  "edge_drop_ratio": 0.04999039930541062,
+  "feature_noise_std": 0.0,
+  "ratio_scope": "all raw relation types",
+  "relations": {
+    "pa": {
+      "local_id_types": [
+        1,
+        0
+      ],
+      "original_edges": 19645,
+      "deleted": 982,
+      "added": 982,
+      "actual_each_ratio": 0.04998727411555103,
+      "rng_stream_id": 3726704354,
+      "policy": "metapath-dice",
+      "evaluation_file": "evaluation/raw_pa_changes.npz",
+      "pool_factor": 2,
+      "delete_candidates": 1964,
+      "delete_selected_positive": 584,
+      "delete_selected_score_sum": 0.040822462612128144,
+      "add_candidates": 1964,
+      "add_selected_positive": 982,
+      "add_selected_score_sum": 0.25718381090906267,
+      "scoring": "exact single-edit binary metapath support delta on clean graph; per-path clean-edge normalization; static candidate ranking; nonpositive edits allowed to fill budget"
+    },
+    "pc": {
+      "local_id_types": [
+        1,
+        3
+      ],
+      "original_edges": 14328,
+      "deleted": 716,
+      "added": 716,
+      "actual_each_ratio": 0.04997208263539922,
+      "rng_stream_id": 3107491727,
+      "policy": "metapath-dice",
+      "evaluation_file": "evaluation/raw_pc_changes.npz",
+      "pool_factor": 2,
+      "selected_joint_positive": 716,
+      "joint_candidates": 1432,
+      "selected_joint_score_sum": 0.06399425617476556,
+      "scoring": "exact single-edit binary metapath support delta on clean graph; per-path clean-edge normalization; static candidate ranking; nonpositive edits allowed to fill budget"
+    },
+    "pt": {
+      "local_id_types": [
+        1,
+        2
+      ],
+      "original_edges": 85810,
+      "deleted": 4290,
+      "added": 4290,
+      "actual_each_ratio": 0.04999417317328983,
+      "rng_stream_id": 1736173356,
+      "policy": "metapath-dice",
+      "evaluation_file": "evaluation/raw_pt_changes.npz",
+      "pool_factor": 2,
+      "delete_candidates": 8580,
+      "delete_selected_positive": 864,
+      "delete_selected_score_sum": 0.0017414080953126404,
+      "add_candidates": 8580,
+      "add_selected_positive": 3284,
+      "add_selected_score_sum": 0.0018060905909129525,
+      "scoring": "exact single-edit binary metapath support delta on clean graph; per-path clean-edge normalization; static candidate ranking; nonpositive edits allowed to fill budget"
+    }
+  }
+}

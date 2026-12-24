@@ -52,8 +52,12 @@ def compute_temporal_anomaly(node_time, num_nodes, device=None):
 
 
 class AdversarialCommunityAwareEdgeImportance(nn.Module):
-    def __init__(self, num_hidden, intent_dim, drop_p=0.1):
+    def __init__(self, num_hidden, intent_dim, drop_p=0.1, degree_mode='legacy', chunk_size=1024):
         super().__init__()
+        if degree_mode not in ('legacy', 'global') or chunk_size < 1:
+            raise ValueError('Invalid degree mode or chunk size')
+        self.degree_mode = degree_mode
+        self.chunk_size = chunk_size
 
         # 维度一: 拓扑矛盾性 (端点特征编码 × 归一化共同邻居数)
         self.topo_mlp = nn.Sequential(
@@ -85,6 +89,12 @@ class AdversarialCommunityAwareEdgeImportance(nn.Module):
         改为 torch.sparse.mm(A, A) + 二分查找, 全部在 C++/CUDA 层完成,
         在 ACM/IMDB_NEW 规模上可提速 2 个数量级。
         """
+        if getattr(self, 'deterministic_graph', False) and edge_index.is_cuda:
+            # Fixed observed topology; cache CPU sparse calculation on the CPU.
+            if not hasattr(self, '_det_cpu_edges') or self._det_edge_ptr != edge_index.data_ptr():
+                self._det_cpu_edges = edge_index.cpu()
+                self._det_edge_ptr = edge_index.data_ptr()
+            return self._common_neighbor_norm(self._det_cpu_edges, num_nodes).to(edge_index.device)
         src, dst = edge_index[0], edge_index[1]
         sig = (num_nodes, edge_index.shape[1], edge_index.data_ptr())
         if (self._cn_norm is not None and self._cn_sig == sig
@@ -146,14 +156,21 @@ class AdversarialCommunityAwareEdgeImportance(nn.Module):
     def forward(self, z, edge_index, intent_vector, num_nodes):
         src, dst = edge_index[0], edge_index[1]
         E = edge_index.shape[1]
+        if E == 0:
+            return z.new_empty(0)
 
         # --- 维度一: 拓扑矛盾性 ---
         cn_norm = self._common_neighbor_norm(edge_index, num_nodes)
 
         # 分块计算避免一次性创建大张量 (E × 2*hidden 可能几百 MB)
         # 减小 chunk_size 降低峰值显存 (4096 → 1024)
-        chunk_size = min(1024, max(1, E))
+        chunk_size = min(self.chunk_size, max(1, E))
         s_topo_list, s_sem_list, s_intent_list = [], [], []
+        if self.degree_mode == 'global':
+            # Use one fixed graph statistic across all computational chunks.
+            full_degree = degree(src, num_nodes=num_nodes).clamp(min=1.0)
+            global_strength = torch.sqrt(full_degree[src] * full_degree[dst])
+            global_strength = global_strength / (global_strength.max() + 1e-8)
 
         for start in range(0, E, chunk_size):
             end = min(start + chunk_size, E)
@@ -168,12 +185,19 @@ class AdversarialCommunityAwareEdgeImportance(nn.Module):
 
             # 语义背离度
             sem_sim = F.cosine_similarity(z[src_chunk], z[dst_chunk], dim=-1)
-            deg = degree(src_chunk, num_nodes=num_nodes).clamp(min=1.0)
-            strength = torch.sqrt(deg[src_chunk] * deg[dst_chunk])
-            strength = strength / (strength.max() + 1e-8)
+            if self.degree_mode == 'global':
+                strength = global_strength[start:end]
+            else:
+                if getattr(self, 'deterministic_graph', False):
+                    from deterministic_graph import deterministic_degree
+                    deg = deterministic_degree(src_chunk, num_nodes).clamp(min=1.0)
+                else:
+                    deg = degree(src_chunk, num_nodes=num_nodes).clamp(min=1.0)
+                strength = torch.sqrt(deg[src_chunk] * deg[dst_chunk])
+                strength = strength / (strength.max() + 1e-8)
             deviation = F.relu(sem_sim - strength)
             s_sem_chunk = self.sem_mlp(deviation.unsqueeze(-1)).squeeze(-1) * deviation
-            del sem_sim, deg, strength, deviation  # 及时释放
+            del sem_sim, strength, deviation  # 及时释放
 
             # 意图相关性
             edge_center = 0.5 * (z[src_chunk] + z[dst_chunk])
@@ -202,11 +226,11 @@ class AdversarialCommunityAwareEdgeImportance(nn.Module):
 
 
 class SuspiciousNodeIdentifier(nn.Module):
-    def __init__(self, num_hidden, intent_dim, top_k=50, drop_p=0.1):
+    def __init__(self, num_hidden, intent_dim, top_k=50, drop_p=0.1, degree_mode='legacy'):
         super().__init__()
         self.top_k = top_k
         self.edge_importance = AdversarialCommunityAwareEdgeImportance(
-            num_hidden, intent_dim, drop_p
+            num_hidden, intent_dim, drop_p, degree_mode=degree_mode
         )
         # 语义异常: 仅基于节点特征在空间中的位置 (高异常 = 远离群体)
         self.sem_anomaly_mlp = nn.Sequential(
@@ -227,8 +251,13 @@ class SuspiciousNodeIdentifier(nn.Module):
         src = edge_index[0]
         node_imp_sum = torch.zeros(num_nodes, device=z.device)
         node_deg = torch.zeros(num_nodes, device=z.device)
-        node_imp_sum.index_add_(0, src, edge_imp)
-        node_deg.index_add_(0, src, torch.ones_like(edge_imp))
+        if getattr(self, 'deterministic_graph', False):
+            cpu_src = src.cpu()
+            node_imp_sum = torch.zeros(num_nodes, dtype=edge_imp.dtype).index_add(0, cpu_src, edge_imp.cpu()).to(z.device)
+            node_deg = torch.bincount(cpu_src, minlength=num_nodes).to(device=z.device, dtype=edge_imp.dtype)
+        else:
+            node_imp_sum.index_add_(0, src, edge_imp)
+            node_deg.index_add_(0, src, torch.ones_like(edge_imp))
         node_edge_score = node_imp_sum / node_deg.clamp(min=1.0)
         del node_imp_sum, node_deg  # 及时释放
 

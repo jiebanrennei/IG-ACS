@@ -1,0 +1,17 @@
+[classification] skipped by request; no classification metrics computed
+[query] 载入固定查询 150 个 <- ./configs/queries/imdb_150_seed0.query
+[search-boost] mode=legacy factor=1.5 disabled=False
+[CS-dyn] k=10      P=79.47 R=0.53 F1=1.05 Jaccard=0.53 ARR_union=0.59(valid=150/150)
+[CS-dyn] k=20      P=77.50 R=1.03 F1=2.04 Jaccard=1.03 ARR_union=1.17(valid=150/150)
+[CS-dyn] k=50      P=76.44 R=2.55 F1=4.93 Jaccard=2.54 ARR_union=2.78(valid=150/150)
+[CS-greedy-dyn] w=0.0  P=50.45 R=73.11 F1=59.65 Jaccard=43.61 size=2153.9 ARR_union=75.85(valid=150/150)
+[CS-greedy-dyn] w=0.1  P=51.29 R=69.55 F1=58.98 Jaccard=43.14 size=2002.8 ARR_union=72.41(valid=150/150)
+[CS-greedy-dyn] w=0.2  P=52.44 R=64.92 F1=57.53 Jaccard=42.13 size=1814.4 ARR_union=67.85(valid=150/150)
+[CS-greedy-dyn] w=0.3  P=53.94 R=60.31 F1=56.29 Jaccard=41.09 size=1636.7 ARR_union=63.35(valid=150/150)
+[CS-greedy-dyn] w=0.5  P=54.61 R=44.99 F1=48.36 Jaccard=34.46 size=1132.4 ARR_union=47.93(valid=150/150)
+[CS-greedy-dyn] w=0.7  P=41.12 R=15.57 F1=20.77 Jaccard=13.70 size=348.0 ARR_union=17.25(valid=150/150)
+[CS-greedy-dyn] w=1.0  P=0.00 R=0.00 F1=0.00 Jaccard=0.00 size=1.0 ARR_union=0.00(valid=150/150)
+[search-predictions] log\run_IMDB_20261203_205851.log.communities.json
+[timing] 训练时间=167.27s, 测试时间=66.49s, 总运行时间=234.23s (每轮均值=0.836s)
+-----------------
+[done] D:\binZhao\IG-ACS\runs\imdb_degree-mixed_20261203_205847_763626
